@@ -52,4 +52,9 @@ h1{font-size:clamp(34px,4.2vw,65px);color:#37464b65}
 .marker[aria-pressed=true] .marker-plate{stroke:var(--active-mode);stroke-width:1}
 .marker[aria-pressed=true] .marker-accent{opacity:1}
 .marker:hover .marker-plate{fill:#fffdf8}
+.location-overlay{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+.location-overlay .marker rect,.location-overlay .marker text{pointer-events:auto}
+.location-overlay .marker path,.location-overlay .marker circle{pointer-events:none}
+.location-overlay .marker path{stroke:#6f8085;stroke-width:.8;stroke-dasharray:2 2}
+.location-overlay .marker .marker-plate{fill:#fcfaf4f5}
 
