@@ -84,9 +84,16 @@ el('map').addEventListener('click',event=>{
 function enableMapPanning(map) {
   map.setAttribute('preserveAspectRatio','xMidYMid slice');
   const view = {x:90,y:82,width:520,height:431};
+  const viewportRatio=()=>map.clientWidth/map.clientHeight;
+  const maxWidth=()=>Math.min(768,580*viewportRatio());
   let gesture = null;
   let suppressClick = false;
   function paint() {
+    const centerX=view.x+view.width/2, centerY=view.y+view.height/2;
+    view.width=Math.min(view.width,maxWidth());
+    view.height=view.width/viewportRatio();
+    view.x=Math.max(0,Math.min(768-view.width,centerX-view.width/2));
+    view.y=Math.max(0,Math.min(580-view.height,centerY-view.height/2));
     map.setAttribute('viewBox',[view.x,view.y,view.width,view.height].join(' '));
     map.updateMarkerScale();
     placePopup();
@@ -129,8 +136,8 @@ function enableMapPanning(map) {
     const ratioX=(anchor.x-view.x)/view.width;
     const ratioY=(anchor.y-view.y)/view.height;
     const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?map.clientHeight:1);
-    const width=Math.max(200,Math.min(700,view.width*Math.exp(Math.max(-180,Math.min(180,delta))*.002)));
-    view.height=width*580/700;
+    const width=Math.max(200,Math.min(maxWidth(),view.width*Math.exp(Math.max(-180,Math.min(180,delta))*.002)));
+    view.height=width/viewportRatio();
     view.width=width;
     view.x=Math.max(0,Math.min(768-view.width,anchor.x-ratioX*view.width));
     view.y=Math.max(0,Math.min(580-view.height,anchor.y-ratioY*view.height));
@@ -147,4 +154,5 @@ function enableMapPanning(map) {
   paint();
 }
 enableMapPanning(el('map'));
+
 
