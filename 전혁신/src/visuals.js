@@ -33,14 +33,22 @@ function makeMap(map, select) {
   const markers=places.map(([id,label,,x,y],i)=>{
     const lift=[-25,23,-25,-25,24][i];
     const g=svg('g',{transform:'translate('+x+' '+y+')',class:'marker',role:'button',tabindex:0,'aria-label':label},map);
-    svg('path',{d:'M0 0L12 '+lift,stroke:'#77838a'},g);
-    svg('circle',{r:5},g);
-    svg('rect',{x:11,y:lift-13,width:66,height:26,rx:3},g);
-    svg('text',{x:19,y:lift+5},g).textContent=label;
+    const face=svg('g',{class:'marker-face'},g);
+    svg('path',{d:'M0 0L12 '+lift,stroke:'#77838a'},face);
+    svg('circle',{r:5},face);
+    svg('rect',{x:11,y:lift-13,width:66,height:26,rx:3,class:'marker-plate'},face);
+    svg('rect',{x:11,y:lift-13,width:2,height:26,rx:1,class:'marker-accent'},face);
+    svg('text',{x:21,y:lift+5},face).textContent=label;
     g.addEventListener('click',()=>select(id));
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id);}});
     return g;
   });
+  map.updateMarkerScale=()=>{
+    const matrix=map.getScreenCTM();
+    if(!matrix)return;
+    const inverseScale=1/Math.hypot(matrix.a,matrix.b);
+    markers.forEach(marker=>marker.querySelector('.marker-face').setAttribute('transform','scale('+inverseScale+')'));
+  };
   map.cells=cells;
   return (state)=>{
     const palette = {
