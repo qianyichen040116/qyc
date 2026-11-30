@@ -46,3 +46,10 @@ h1{font-size:clamp(34px,4.2vw,65px);color:#37464b65}
 .source-section th,.source-section td{vertical-align:top;line-height:1.7;padding:15px}
 @media(max-width:720px){main{padding:10px}.poster{grid-template-columns:110px minmax(0,1fr);grid-template-rows:380px auto}.map-top{left:6px;top:6px;font-size:9px;padding:5px}.bottom{grid-template-columns:1fr 1fr;padding:9px}.bottom>div:first-child{display:block}#shares{width:135px}.source-section th,.source-section td{min-width:130px;padding:10px}.deep{margin:25px 0}}
 
+.marker .marker-plate{fill:#fcfaf4;stroke:#cec7bd;stroke-width:.8;filter:drop-shadow(0px 2px 2px #25292c20)}
+.marker .marker-accent{fill:var(--active-mode,#a8444c);stroke:none;opacity:.65}
+.marker text{font-size:12px;font-weight:650;letter-spacing:.02em}
+.marker[aria-pressed=true] .marker-plate{stroke:var(--active-mode);stroke-width:1}
+.marker[aria-pressed=true] .marker-accent{opacity:1}
+.marker:hover .marker-plate{fill:#fffdf8}
+
