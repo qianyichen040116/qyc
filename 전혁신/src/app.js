@@ -82,6 +82,7 @@ el('map').addEventListener('click',event=>{
   if(!event.target.closest('.cell,.marker') && state.cell)selectArea(state.area);
 });
 function enableMapPanning(map) {
+  map.setAttribute('preserveAspectRatio','xMidYMid slice');
   const view = {x:90,y:82,width:520,height:431};
   let gesture = null;
   let suppressClick = false;
@@ -101,7 +102,8 @@ function enableMapPanning(map) {
     const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
     if(Math.hypot(dx,dy)>5)gesture.moved=true;
     if(!gesture.moved)return;
-    const scale=Math.min(map.clientWidth/view.width,map.clientHeight/view.height);
+    const matrix=map.getScreenCTM();
+    const scale=Math.hypot(matrix.a,matrix.b);
     view.x=Math.max(0,Math.min(768-view.width,gesture.startX-dx/scale));
     view.y=Math.max(0,Math.min(580-view.height,gesture.startY-dy/scale));
     map.classList.add('panning');
