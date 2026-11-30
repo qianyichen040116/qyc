@@ -87,6 +87,7 @@ function enableMapPanning(map) {
   let suppressClick = false;
   function paint() {
     map.setAttribute('viewBox',[view.x,view.y,view.width,view.height].join(' '));
+    map.updateMarkerScale();
     placePopup();
   }
   map.setAttribute('tabindex','0');
