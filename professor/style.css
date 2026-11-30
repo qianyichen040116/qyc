@@ -57,4 +57,7 @@ h1{font-size:clamp(34px,4.2vw,65px);color:#37464b65}
 .location-overlay .marker path,.location-overlay .marker circle{pointer-events:none}
 .location-overlay .marker path{stroke:#6f8085;stroke-width:.8;stroke-dasharray:2 2}
 .location-overlay .marker .marker-plate{fill:#fcfaf4f5}
+.cartographic-base{filter:none;opacity:1}
+.location-overlay .marker path{stroke-dasharray:none;stroke:#74818a;opacity:.8}
+.location-overlay .marker .marker-plate{fill:#fffaf1f5;stroke:#c8c4ba}
 
