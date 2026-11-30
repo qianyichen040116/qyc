@@ -29,7 +29,7 @@ function makeMap(map, select) {
     node.addEventListener('click',()=>select(places[nearest][0],node));
     const cell={node,nearest,distances,x,y}; cells.push(cell); node.cellData=cell;
   }
-  svg('path',{d:boundary,fill:'none',stroke:'#434648','stroke-width':1.4,'pointer-events':'none'},map);
+  svg('path',{d:boundary,fill:'none',stroke:'#434648','stroke-width':1.4,'vector-effect':'non-scaling-stroke','pointer-events':'none'},map);
   const markers=places.map(([id,label,,x,y],i)=>{
     const lift=[-25,23,-25,-25,24][i];
     const g=svg('g',{transform:'translate('+x+' '+y+')',class:'marker',role:'button',tabindex:0,'aria-label':label},map);
