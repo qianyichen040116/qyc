@@ -58,13 +58,14 @@ function makeMap(map, select) {
       const screen=point.matrixTransform(matrix);
       const x=screen.x-bounds.left,y=screen.y-bounds.top;
       const left=i===0||i===4;
-      const labelX=left?12:bounds.width-88;
-      const labelY=bounds.height*(i===0?.40:i===4?.73:i===2?.23:i===3?.52:.82);
+      const titleReserve=bounds.width>600?105:55;
+      const labelX=Math.max(5,Math.min(bounds.width-titleReserve-79,x+(left?-100:14)));
+      const labelY=Math.max(bounds.width>600?95:65,Math.min(bounds.height-24,y+(i===2?-32:i===4?35:-25)));
       const marker=markers[i];
       marker.setAttribute('transform','translate('+labelX+' '+labelY+')');
       const face=marker.querySelector('.marker-face');
       face.removeAttribute('transform');
-      face.querySelector('path').setAttribute('d','M'+(x-labelX)+' '+(y-labelY)+' L'+(left?79:11)+' 0');
+      face.querySelector('path').setAttribute('d','M'+(x-labelX)+' '+(y-labelY)+' L'+(labelX<x?79:11)+' 0');
       face.querySelector('circle').setAttribute('cx',x-labelX);
       face.querySelector('circle').setAttribute('cy',y-labelY);
       face.querySelectorAll('rect').forEach(rect=>rect.setAttribute('y',-13));
