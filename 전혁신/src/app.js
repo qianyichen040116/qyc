@@ -100,7 +100,9 @@ function enableMapPanning(map) {
   }
   map.setAttribute('tabindex','0');
   map.setAttribute('aria-label','서울 지도. 휠로 확대 또는 축소, 드래그하거나 방향키로 이동');
-  map.addEventListener('pointerdown',event=>{
+  const panel=map.parentElement;
+  panel.addEventListener('pointerdown',event=>{
+    if(!event.target.closest('#map,.marker'))return;
     if(event.button!==0)return;
     gesture={id:event.pointerId,x:event.clientX,y:event.clientY,startX:view.x,startY:view.y,moved:false};
   });
@@ -124,7 +126,7 @@ function enableMapPanning(map) {
     setTimeout(()=>suppressClick=false,0);
   });
   window.addEventListener('pointercancel',()=>{gesture=null;map.classList.remove('panning');});
-  map.addEventListener('click',event=>{
+  panel.addEventListener('click',event=>{
     if(suppressClick){event.stopImmediatePropagation();event.preventDefault();}
   },true);
   map.addEventListener('wheel',event=>{
@@ -154,5 +156,7 @@ function enableMapPanning(map) {
   paint();
 }
 enableMapPanning(el('map'));
+
+
 
 
