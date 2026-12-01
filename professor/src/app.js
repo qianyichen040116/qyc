@@ -41,7 +41,8 @@ function render(){
   el('info').innerHTML='<p class="tag">04 / SELECTED AREA</p><h2></h2><p class="stamp"></p><strong></strong><small></small>';
   el('info').querySelector('h2').textContent=ko+' / '+en.toUpperCase();
   el('info').querySelector('.stamp').textContent=slots[state.time]+' · '+mode.label;
-  el('info').querySelector('strong').textContent=available?selectedValue(state.mode,state.time):'—';
+  const displayValue=available?selectedValue(state.mode,state.time):null;
+  countUp(el('info').querySelector('strong'),displayValue);
   el('info').querySelector('small').textContent=available?'수요 지수 · '+data.demandLevel+' · 시뮬레이션 데이터':data?'운행 없음으로 설정된 시나리오 · 실제 시간표는 역별 확인':'데이터 없음';
   const shares=modes.map(m=>selectedValue(m.id,state.time)??0);
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
@@ -50,7 +51,7 @@ function render(){
   el('detail-note').textContent='시뮬레이션 수요 지수 · '+(state.cell?'선택한 격자의 추정값입니다.':'선택한 권역의 합계입니다.')+' 실제 이용 인원은 아닙니다.';
   el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td class="'+(m.id===state.mode?'active-mode':'')+'">'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   placePopup();
-  if(state.cell)softly(el('map-summary').querySelector('strong'),[{opacity:.28,transform:'translateY(3px)'},{opacity:1,transform:'none'}],260);
+  if(state.cell)countUp(el('map-summary').querySelector('strong'),displayValue);
   drawDetail(el('detail-chart'),state);
   const total=shares.reduce((a,b)=>a+b,0);
   el('share-label').textContent=total?modes.map((m,i)=>m.label+' '+Math.round(shares[i]/total*100)+'%').join(' · '):'비율 데이터 없음';
@@ -156,6 +157,7 @@ function enableMapPanning(map) {
   paint();
 }
 enableMapPanning(el('map'));
+
 
 
 
