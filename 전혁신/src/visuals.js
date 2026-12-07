@@ -27,17 +27,19 @@ function makeMap(map, select) {
   const lifted=svg('path',{class:'district-lift','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'},map);
   function districtAt(point){return regions.find(region=>region.isPointInFill(point));}
   map.districtAt=districtAt;
-  const visibleDistrict=event=>districtAt(new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse()));
   districts.addEventListener('click',event=>{
     const district=event.target.closest('.base-region');
     if(district)map.focusDistrict(district);
   });
   let hovered;
   map.addEventListener('pointermove',event=>{
+    if(map.focusedDistrict || map.classList.contains('panning'))return;
     const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse());
     const district=districtAt(point);
-    if(district===hovered)return;
+    if(district===hovered && district===map.hoveredDistrict)return;
     hovered=district;
+    map.hoveredDistrict=district;
+    map.dispatchEvent(new Event('districtpreview'));
     lifted.getAnimations().forEach(animation=>animation.cancel());
     lifted.setAttribute('d',district?.getAttribute('d')??'');
     document.getElementById('district-hover').textContent=district?.dataset.name??'';
@@ -45,6 +47,8 @@ function makeMap(map, select) {
   });
   map.addEventListener('pointerleave',()=>{
     hovered=null;
+    map.hoveredDistrict=null;
+    if(!map.focusedDistrict)map.dispatchEvent(new Event('districtpreview'));
     lifted.setAttribute('d','');
     document.getElementById('district-hover').textContent='';
   });
@@ -153,7 +157,7 @@ function drawTrend(target,state) {
   target.replaceChildren();
   for (const x of [12,48,84]) svg('line',{x1:x,x2:x,y1:0,y2:300,stroke:'#dedad3'},target);
   for (let i=0;i<6;i++) svg('line',{x1:0,x2:100,y1:25+i*50,y2:25+i*50,stroke:'#dedad3'},target);
-  const ceiling=state.cell?Math.max(.01,...modes.flatMap(m=>slots.map((_,i)=>selectedValue(m.id,i)??0)))*1.08:350;
+  const ceiling=(state.cell || document.getElementById('map').focusedDistrict)?Math.max(.01,...modes.flatMap(m=>slots.map((_,i)=>selectedValue(m.id,i)??0)))*1.08:350;
   for (const mode of [...modes].sort((a,b)=>Number(a.id===state.mode)-Number(b.id===state.mode))) {
     let d='', previous=null;
     for(let i=0;i<6;i++){
