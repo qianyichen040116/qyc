@@ -80,7 +80,47 @@ function renderAreaPanel(){
   el('share-label').textContent=total?modes.map((mode,i)=>mode.label+' '+(values[i]==null?'—':Math.round(values[i]/total*100)+'%')).join(' · '):'자치구를 탐색하면 교통수단 비율이 표시됩니다.';
 }
 el('map').addEventListener('districtpreview',renderAreaPanel);
-const hours=slots.map((slot,t)=>button(el('hours'),slot,()=>{state.time=t;render();}));
+const timeSlider=el('time-slider');
+const lastTime=slots.length-1;
+timeSlider.setAttribute('aria-valuemin','0');
+timeSlider.setAttribute('aria-valuemax',lastTime);
+function setTime(time){
+  const next=Math.max(0,Math.min(lastTime,time));
+  if(next===state.time)return;
+  state.time=next;
+  render();
+}
+const hours=slots.map((slot,t)=>button(el('hours'),slot,()=>setTime(t)));
+function slideTime(event){
+  const bounds=timeSlider.getBoundingClientRect();
+  setTime(Math.floor((event.clientY-bounds.top)/bounds.height*slots.length));
+}
+timeSlider.addEventListener('pointerdown',event=>{
+  if(event.button!==0)return;
+  timeSlider.setPointerCapture(event.pointerId);
+  slideTime(event);
+});
+timeSlider.addEventListener('pointermove',event=>{
+  if(timeSlider.hasPointerCapture(event.pointerId))slideTime(event);
+});
+timeSlider.addEventListener('keydown',event=>{
+  const time={ArrowUp:state.time-1,ArrowDown:state.time+1,ArrowLeft:state.time-1,ArrowRight:state.time+1,Home:0,End:lastTime}[event.key];
+  if(time==null)return;
+  event.preventDefault();
+  setTime(time);
+});
+let wheelDistance=0;
+let lastWheel=0;
+el('timeline').addEventListener('wheel',event=>{
+  if(event.ctrlKey || !event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+  event.preventDefault();
+  if(event.timeStamp-lastWheel>180 || Math.sign(wheelDistance)!==Math.sign(event.deltaY))wheelDistance=0;
+  lastWheel=event.timeStamp;
+  wheelDistance+=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?120:1);
+  if(Math.abs(wheelDistance)<36)return;
+  setTime(state.time+Math.sign(wheelDistance));
+  wheelDistance=0;
+},{passive:false});
 const controls=modes.map((mode)=>{
   const b=button(el('modes'),mode.label,()=>{state.mode=mode.id;render();});
   b.style.setProperty('--mode',mode.color);
@@ -93,6 +133,9 @@ const controls=modes.map((mode)=>{
 
 function render(){
 
+  timeSlider.setAttribute('aria-valuenow',state.time);
+  timeSlider.setAttribute('aria-valuetext',slots[state.time]);
+  timeSlider.style.setProperty('--time-position',((state.time+.5)/slots.length*100)+'%');
   hours.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.time)));
   controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(modes[i].id===state.mode)));
   updateMap(state);
