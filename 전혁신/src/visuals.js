@@ -66,50 +66,7 @@ function makeMap(map, select) {
     const cell={node,nearest,distances,x,y}; cells.push(cell); node.cellData=cell;
   }
   svg('path',{d:boundary,fill:'none',stroke:'#434648','stroke-width':1.4,'vector-effect':'non-scaling-stroke','pointer-events':'none'},map);
-  const markers=places.map(([id,label,,x,y],i)=>{
-    const lift=[-25,23,-25,-25,24][i];
-    const g=svg('g',{transform:'translate('+x+' '+y+')',class:'marker',role:'button',tabindex:0,'aria-label':label},map);
-    const face=svg('g',{class:'marker-face'},g);
-    svg('path',{d:'M0 0L12 '+lift,stroke:'#77838a'},face);
-    svg('circle',{r:5},face);
-    svg('rect',{x:11,y:lift-13,width:66,height:26,rx:3,class:'marker-plate'},face);
-    svg('rect',{x:11,y:lift-13,width:2,height:26,rx:1,class:'marker-accent'},face);
-    svg('text',{x:21,y:lift+5},face).textContent=label;
-    const activate=()=>{const district=districtAt(new DOMPoint(x,y));if(district)map.focusDistrict(district);};
-    g.addEventListener('click',activate);
-    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
-    return g;
-  });
-  const overlay=svg('svg',{class:'location-overlay','aria-label':'지역 선택'},map.parentElement);
-  markers.forEach(marker=>overlay.append(marker));
-  map.updateMarkerScale=()=>{
-    const matrix=map.getScreenCTM();
-    if(!matrix)return;
-    const bounds=map.parentElement.getBoundingClientRect();
-    overlay.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);
-    overlay.setAttribute('width',bounds.width);
-    overlay.setAttribute('height',bounds.height);
-    places.forEach((place,i)=>{
-      const point=map.createSVGPoint();
-      point.x=place[3];point.y=place[4];
-      const screen=point.matrixTransform(matrix);
-      const x=screen.x-bounds.left,y=screen.y-bounds.top;
-      const left=i===0||i===4;
-      const titleReserve=bounds.width>600?105:55;
-      const labelX=Math.max(5,Math.min(bounds.width-titleReserve-79,x+(left?-100:14)));
-      const labelY=Math.max(bounds.width>600?95:65,Math.min(bounds.height-24,y+(i===2?-32:i===4?35:-25)));
-      const marker=markers[i];
-      marker.setAttribute('transform','translate('+labelX+' '+labelY+')');
-      const face=marker.querySelector('.marker-face');
-      face.removeAttribute('transform');
-      face.querySelector('path').setAttribute('d','M'+(x-labelX)+' '+(y-labelY)+' L'+(labelX<x?79:11)+' 0');
-      face.querySelector('circle').setAttribute('cx',x-labelX);
-      face.querySelector('circle').setAttribute('cy',y-labelY);
-      face.querySelectorAll('rect').forEach(rect=>rect.setAttribute('y',-13));
-      face.querySelector('text').setAttribute('y',5);
-      marker.style.visibility=(x>=0&&x<=bounds.width&&y>=0&&y<=bounds.height)?'visible':'hidden';
-    });
-  };  map.cells=cells;
+  map.cells=cells;
   return (state)=>{
     const palette = {
       taxi: [[244,177,157],[153,42,65]],
@@ -134,7 +91,6 @@ function makeMap(map, select) {
     const cell=state.cell?.cellData;
     const selectedDistrict=districtAt(new DOMPoint(cell?cell.x+4:placeX,cell?cell.y+4:placeY));
     regions.forEach(region=>region.classList.toggle('active-region',region===(map.focusedDistrict??selectedDistrict)));
-    markers.forEach((el,i)=>el.setAttribute('aria-pressed',String(places[i][0]===state.area)));
   };
 }
 function softly(node, frames, duration){ if(!matchMedia("(prefers-reduced-motion: reduce)").matches)node.animate(frames,{duration,easing:"cubic-bezier(.22,.75,.3,1)"}); }
@@ -237,6 +193,7 @@ function drawDetail(target,state){
     svg('text',{x:x+23,y:169,'text-anchor':'middle',class:'bar-time'},target).textContent=slots[i].slice(0,5);
   });
 }
+
 
 
 
