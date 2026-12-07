@@ -17,26 +17,28 @@ function makeMap(map, select) {
   const boundary=rings.map(r=>'M'+r.map(p=>p.join(',')).join('L')+'Z').join('');
   const clip=svg('clipPath',{id:'city'},svg('defs',{},map));
   svg('path',{d:boundary,'clip-rule':'evenodd'},clip);
-  const districts=svg('g',{'clip-path':'url(#city)'},map);
-  const regions=places.map((site,index)=>{
-    let polygon=[[0,0],[768,0],[768,580],[0,580]];
-    const [, , ,x,y]=site;
-    places.forEach(([, , ,ox,oy],other)=>{
-      if(index===other)return;
-      const distance=([px,py])=>(px-x)**2+(py-y)**2-(px-ox)**2-(py-oy)**2;
-      polygon=polygon.flatMap((point,i,points)=>{
-        const next=points[(i+1)%points.length], a=distance(point), b=distance(next);
-        const retained=a<=0?[point]:[];
-        if((a<=0)!==(b<=0)){
-          const ratio=a/(a-b);
-          retained.push(point.map((value,j)=>value+(next[j]-value)*ratio));
-        }
-        return retained;
-      });
-    });
-    return svg('polygon',{points:polygon.map(point=>point.join(',')).join(' '),class:'base-region','vector-effect':'non-scaling-stroke'},districts);
+  const districts=svg('g',{},map);
+  const regions=seoulDistricts.map(([name,d])=>svg('path',{
+    d,class:'base-region','data-name':name,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'
+  },districts));
+  const lifted=svg('path',{class:'district-lift','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'},map);
+  function districtAt(point){return regions.find(region=>region.isPointInFill(point));}
+  let hovered;
+  map.addEventListener('pointermove',event=>{
+    const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse());
+    const district=districtAt(point);
+    if(district===hovered)return;
+    hovered=district;
+    lifted.getAnimations().forEach(animation=>animation.cancel());
+    lifted.setAttribute('d',district?.getAttribute('d')??'');
+    document.getElementById('district-hover').textContent=district?.dataset.name??'';
+    if(district)softly(lifted,[{transform:'scale(1)'},{transform:'translateY(-4px) scale(1.04)',offset:.66},{transform:'translateY(-2px) scale(1.025)'}],300);
   });
-  svg('path',{d:boundary,fill:'#fff9ed','fill-opacity':.28},map);
+  map.addEventListener('pointerleave',()=>{
+    hovered=null;
+    lifted.setAttribute('d','');
+    document.getElementById('district-hover').textContent='';
+  });
   const layer=svg('g',{'clip-path':'url(#city)'},map);
   const cells=[];
   for(let y=24;y<534;y+=9) for(let x=36;x<654;x+=9){
@@ -111,7 +113,10 @@ function makeMap(map, select) {
       node.style.fillOpacity=k<.018 ? .075 : (.32+.64*k)*(places[nearest][0]===state.area?1:.82);
       node.classList.toggle('selected-cell',state.cell===node);
     }
-    regions.forEach((region,i)=>region.classList.toggle('active-region',places[i][0]===state.area));
+    const [, , ,placeX,placeY]=places.find(place=>place[0]===state.area);
+    const cell=state.cell?.cellData;
+    const selectedDistrict=districtAt(new DOMPoint(cell?cell.x+4:placeX,cell?cell.y+4:placeY));
+    regions.forEach(region=>region.classList.toggle('active-region',region===selectedDistrict));
     markers.forEach((el,i)=>el.setAttribute('aria-pressed',String(places[i][0]===state.area)));
   };
 }
@@ -215,4 +220,7 @@ function drawDetail(target,state){
     svg('text',{x:x+23,y:169,'text-anchor':'middle',class:'bar-time'},target).textContent=slots[i].slice(0,5);
   });
 }
+
+
+
 
