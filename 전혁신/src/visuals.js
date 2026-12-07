@@ -192,10 +192,10 @@ function drawTrend(target,state) {
     }
   }
 }
-function drawShares(target,state) {
+function drawShares(target,activeTime,valueFor) {
   target.replaceChildren();
   slots.forEach((_,t)=>{
-    const values=modes.map(m=>selectedValue(m.id,t) ?? 0);
+    const values=modes.map(m=>valueFor(m.id,t) ?? 0);
     const total=values.reduce((a,b)=>a+b,0);
     if(!total)return;
     let a=Math.PI;
@@ -203,7 +203,7 @@ function drawShares(target,state) {
       if(!v)return;
       const r=70-9*t,b=a+Math.PI*v/total;
       const point=q=>[100+r*Math.cos(q),74+r*Math.sin(q)].join(',');
-      svg('path',{d:'M'+point(a)+'A'+r+','+r+' 0 0 1 '+point(b),fill:'none',stroke:modes[i].color,'stroke-width':t===state.time?6:4,opacity:t===state.time?1:.48},target);
+      svg('path',{d:'M'+point(a)+'A'+r+','+r+' 0 0 1 '+point(b),fill:'none',stroke:modes[i].color,'stroke-width':t===activeTime?6:4,opacity:t===activeTime?1:.48},target);
       a=b;
     });
   });
