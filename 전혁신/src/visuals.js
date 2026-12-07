@@ -75,19 +75,20 @@ function makeMap(map, select) {
   };  map.cells=cells;
   return (state)=>{
     const palette = {
+      all: [[221,191,221],[112,48,111]],
       taxi: [[244,177,157],[153,42,65]],
       bus: [[180,212,173],[39,103,65]],
       subway: [[177,211,234],[39,95,149]]
     }[state.mode];
     const [light, dark] = palette;
     const rgb = value => 'rgb('+value.join(' ')+')';
-    const accent = modes.find(mode => mode.id === state.mode).color;
+    const accent = displayModes.find(mode => mode.id === state.mode).color;
     document.querySelector('.poster').style.setProperty('--active-mode',accent);
     document.querySelector('.legend i').style.background =
       'linear-gradient(90deg,'+rgb(light)+','+rgb(dark)+')';
-    const scores=places.map(([id])=>record(id,state.mode,state.time)?.demandValue ?? 0);
+    const scores=places.map(([id])=>demandFor(id,state.mode,state.time) ?? 0);
     for(const {node,nearest,distances} of cells){
-      const weights=distances.map((d,i)=>scores[i]/340*Math.exp(-d/3300));
+      const weights=distances.map((d,i)=>scores[i]/(state.mode==='all'?720:340)*Math.exp(-d/3300));
       const k=Math.min(1,Math.max(...weights)*(.83+.17*Math.sin(+node.getAttribute('x')*6+ +node.getAttribute('y'))));
       node.style.fill=rgb(light.map((value,index)=>Math.round(value+(dark[index]-value)*k)));
       node.style.fillOpacity=k<.018 ? .075 : (.32+.64*k)*(places[nearest][0]===state.area?1:.82);
@@ -181,7 +182,7 @@ function drawDetail(target,state){
   target.replaceChildren();
   const values=slots.map((_,i)=>selectedValue(state.mode,i));
   const max=Math.max(1,...values.filter(v=>v!=null));
-  const color=modes.find(m=>m.id===state.mode).color;
+  const color=displayModes.find(m=>m.id===state.mode).color;
   values.forEach((value,i)=>{
     const x=44+i*98, y=value==null?0:value/max*110;
     svg('line',{x1:x-12,x2:x+58,y1:145,y2:145,stroke:'#c7c2b8'},target);
@@ -196,4 +197,5 @@ function drawDetail(target,state){
     svg('text',{x:x+23,y:169,'text-anchor':'middle',class:'bar-time'},target).textContent=slots[i].slice(0,5);
   });
 }
+
 
