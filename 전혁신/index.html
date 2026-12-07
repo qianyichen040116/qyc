@@ -3,18 +3,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전혁신</title>
-<link rel="stylesheet" href="./style.css?v=stacked-detail-v10">
+<link rel="stylesheet" href="./style.css?v=night-snapshot-v11">
 <script defer src="./src/geography.js"></script><script defer src="./src/districts.js?v=district-columns-v4"></script>
-<script defer src="./src/mobility.js"></script>
+<script defer src="./src/mobility.js?v=night-snapshot-v11"></script>
 <script defer src="./src/visuals.js?v=stacked-detail-v10"></script>
-<script defer src="./src/app.js?v=stacked-detail-v10"></script>
+<script defer src="./src/app.js?v=night-snapshot-v11"></script>
 <main>
 <header><span>한양대학교 ERICA캠퍼스 · 정보서비스디자인</span><span>융합디자인 · 전혁신</span></header>
 <h1>SEOUL NIGHT MOBILITY</h1>
 <div class="poster">
 <aside><div class="brand">SEOUL / NIGHT MOBILITY</div><div class="timeline-heading"><p class="tag">02 / WHEN WE MOVE</p><span>22:00 — 04:00</span></div><h2>밤을 따라<br>흐르는 이동</h2><p class="hint">슬라이더 또는 휠로 시간대를 조절하세요</p><div id="timeline"><div id="time-slider" role="slider" tabindex="0" aria-label="시간대" aria-orientation="vertical"><span aria-hidden="true"></span></div><svg viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"></svg><div id="hours" role="group" aria-label="시간대"></div></div></aside>
 <section class="map" aria-label="서울 심야 이동 지도">
-<div class="map-top"><span>서울 심야 교통수단 합산 모의 수요 지수</span><div id="district-hover" aria-hidden="true"></div><div class="legend">낮음 <i></i> 높음</div></div>
+<div class="map-top"><span>서울 심야 교통수단 합산 모의 수요 지수</span><span class="snapshot-date"><time id="snapshot-start"></time><span aria-hidden="true"> → </span><time id="snapshot-end"></time><span class="snapshot-zone"> KST</span></span><div id="district-hover" aria-hidden="true"></div><div class="legend">낮음 <i></i> 높음</div></div>
 <svg id="map" viewBox="0 0 700 580" aria-label="서울시 지도와 이동 수요 격자"></svg>
 
 
