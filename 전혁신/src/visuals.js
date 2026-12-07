@@ -79,25 +79,20 @@ function makeMap(map, select) {
   svg('path',{d:boundary,fill:'none',stroke:'#434648','stroke-width':1.4,'vector-effect':'non-scaling-stroke','pointer-events':'none'},map);
   map.cells=cells;
   return (state)=>{
-    const palette = {
-      taxi: [[244,177,157],[153,42,65]],
-      bus: [[180,212,173],[39,103,65]],
-      subway: [[177,211,234],[39,95,149]]
-    }[state.mode];
-    const [light, dark] = palette;
-    const rgb = value => 'rgb('+value.join(' ')+')';
-    const accent = modes.find(mode => mode.id === state.mode).color;
+    const light=[232,209,226], dark=[118,57,113];
+    const rgb=value=>'rgb('+value.join(' ')+')';
+    const accent=allMode.color;
     document.querySelector('.poster').style.setProperty('--active-mode',accent);
     document.querySelector('.legend i').style.background =
       'linear-gradient(90deg,'+rgb(light)+','+rgb(dark)+')';
-    const scores=places.map(([id])=>record(id,state.mode,state.time)?.demandValue ?? 0);
+    const scores=places.map(([id])=>demandFor(id,allMode.id,state.time)??0);
     const focus=map.focusedDistrict;
     const outline=focus?.getAttribute('d')??'';
     for(const path of [focusShape,platform,face])path.setAttribute('d',outline);
     layer.setAttribute('clip-path',focus?'url(#focused-city)':'url(#city)');
     for(const {node,nearest,distances,district} of cells){
       node.classList.toggle('outside-focus',Boolean(focus && district!==focus));
-      const weights=distances.map((d,i)=>scores[i]/340*Math.exp(-d/3300));
+      const weights=distances.map((d,i)=>scores[i]/720*Math.exp(-d/3300));
       const k=Math.min(1,Math.max(...weights)*(.83+.17*Math.sin(+node.getAttribute('x')*6+ +node.getAttribute('y'))));
       node.style.fill=rgb(light.map((value,index)=>Math.round(value+(dark[index]-value)*k)));
       node.style.fillOpacity=k<.018 ? .075 : (.32+.64*k)*(places[nearest][0]===state.area?1:.82);
@@ -115,7 +110,7 @@ function makeMap(map, select) {
       const front=svg('path',{fill:'currentColor'},column);
       const side=svg('path',{fill:'currentColor',class:'column-side'},column);
       const roof=svg('rect',{x,y,width:size,height:size,fill:'currentColor',class:'column-top'},column);
-      const value=selectedValue(state.mode,state.time);
+      const value=selectedValue(allMode.id,state.time);
       const height=6+Math.min(20,(value??0)*5);
       animateValue(column,progress=>{
         const rise=height*progress;
@@ -158,7 +153,7 @@ function drawTrend(target,state) {
   for (const x of [12,48,84]) svg('line',{x1:x,x2:x,y1:0,y2:300,stroke:'#dedad3'},target);
   for (let i=0;i<6;i++) svg('line',{x1:0,x2:100,y1:25+i*50,y2:25+i*50,stroke:'#dedad3'},target);
   const ceiling=(state.cell || document.getElementById('map').focusedDistrict)?Math.max(.01,...modes.flatMap(m=>slots.map((_,i)=>selectedValue(m.id,i)??0)))*1.08:350;
-  for (const mode of [...modes].sort((a,b)=>Number(a.id===state.mode)-Number(b.id===state.mode))) {
+  for (const mode of modes) {
     let d='', previous=null;
     for(let i=0;i<6;i++){
       const value=selectedValue(mode.id,i);
@@ -167,8 +162,7 @@ function drawTrend(target,state) {
       d+=previous===null?'M'+x+' '+y:'C'+previous+' '+(y-16)+' '+x+' '+(y-34)+' '+x+' '+y;
       previous=x;
     }
-    const active=mode.id===state.mode;
-    const curve=svg('path',{d,stroke:mode.color,'stroke-width':active?2.8:1.5,fill:'none',opacity:active?1:.45},target);
+    const curve=svg('path',{d,stroke:mode.color,'stroke-width':2,fill:'none',opacity:.84},target);
     target.curves ??= new Map();
     const previousPath=target.curves.get(mode.id);
     target.curves.set(mode.id,d);
@@ -179,7 +173,7 @@ function drawTrend(target,state) {
     if(selected!=null){
       const x=12+selected/ceiling*72,y=25+state.time*50;
       const previous=dots.get(mode.id);
-      const dot=svg('circle',{cx:x,cy:y,r:active?4:2.4,fill:mode.color,'data-mode':mode.id},target);
+      const dot=svg('circle',{cx:x,cy:y,r:3,fill:mode.color,'data-mode':mode.id},target);
       if(previous){
         const fromX=+previous.getAttribute('cx'),fromY=+previous.getAttribute('cy');
         if(fromX!==x || fromY!==y)animateValue(dot,progress=>{
@@ -212,9 +206,9 @@ function drawShares(target,activeTime,valueFor) {
 
 function drawDetail(target,state){
   target.replaceChildren();
-  const values=slots.map((_,i)=>selectedValue(state.mode,i));
+  const values=slots.map((_,i)=>selectedValue(allMode.id,i));
   const max=Math.max(1,...values.filter(v=>v!=null));
-  const color=modes.find(m=>m.id===state.mode).color;
+  const color=allMode.color;
   values.forEach((value,i)=>{
     const x=44+i*98, y=value==null?0:value/max*110;
     svg('line',{x1:x-12,x2:x+58,y1:145,y2:145,stroke:'#c7c2b8'},target);
