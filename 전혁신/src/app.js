@@ -7,15 +7,7 @@ function button(parent,label,action){
   b.type='button';b.textContent=label;b.addEventListener('click',action);parent.append(b);
   return b;
 }
-const cellGroups=places.map((_,i)=>el("map").cells.filter(c=>c.nearest===i));
-function selectedValue(mode,t){
-  const total=demandFor(state.area,mode,t);
-  if(total==null || !state.cell)return total;
-  const cell=state.cell.cellData;
-  const weight=c=>Math.exp(-c.distances[cell.nearest]/1800);
-  const group=cellGroups[cell.nearest];
-  return Math.round(total*weight(cell)/group.reduce((sum,c)=>sum+weight(c),0)*100)/100;
-}
+function selectedValue(mode,t){return demandFor(state.area,mode,t);}
 const hours=slots.map((slot,t)=>button(el('hours'),slot,()=>{state.time=t;render();}));
 const controls=displayModes.map((mode)=>{
   const b=button(el('modes'),mode.label,()=>{state.mode=mode.id;render();});
@@ -45,120 +37,15 @@ function render(){
   countUp(el('info').querySelector('strong'),displayValue);
   el('info').querySelector('small').textContent=available?(state.mode==='all'?'모의 수요 지수 합계 · 이용 불가 수단 제외':'모의 수요 지수 · '+data.demandLevel):data?'운행 없음으로 설정된 시나리오 · 실제 시간표는 역별 확인':'데이터 없음';
   const shares=modes.map(m=>selectedValue(m.id,state.time)??0);
-  const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
-  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+ko+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(state.mode,state.time):'—')+'</strong><small>'+ (available?'모의 수요 지수':'이용 정보 없음')+'</small>';
+  const scope='권역';
   el('detail-title').textContent=ko+' / '+scope+' / 시간대별 추이';
-  el('detail-note').textContent='시뮬레이션 수요 지수 · '+(state.cell?'선택한 격자의 추정값입니다.':'선택한 권역의 합계입니다.')+' 실제 이용 인원은 아닙니다.';
+  el('detail-note').textContent='시뮬레이션 수요 지수 · '+'선택 권역 기준 · 전체는 이용 가능한 수단의 합계.'+' 실제 이용 인원은 아닙니다.';
   el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td class="'+(m.id===state.mode?'active-mode':'')+'">'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
-  placePopup();
-  if(state.cell)countUp(el('map-summary').querySelector('strong'),displayValue);
   drawDetail(el('detail-chart'),state);
   const total=shares.reduce((a,b)=>a+b,0);
   el('share-label').textContent=total?modes.map((m,i)=>m.label+' '+Math.round(shares[i]/total*100)+'%').join(' · '):'비율 데이터 없음';
 }
 render();
-
-
-function placePopup(){
-  const popup=el('map-summary');
-  popup.hidden=!state.cell;
-  if(!state.cell){popup.anchor=null;return;}
-  const map=el('map'), panel=map.parentElement;
-  const cell=state.cell.getBoundingClientRect();
-  const bounds=panel.getBoundingClientRect();
-  const right=cell.right-bounds.left+8;
-  popup.style.left=(right+popup.offsetWidth<=bounds.width?right:Math.max(4,cell.left-bounds.left-popup.offsetWidth-8))+'px';
-  if(popup.anchor!==state.cell){
-    popup.anchor=state.cell;
-    popup.getAnimations().forEach(animation=>animation.cancel());
-    softly(popup,[{opacity:0,transform:'translateX(-5px) scale(.95)'},{opacity:1,transform:'none'}],280);
-  }
-  popup.style.top=Math.max(4,Math.min(cell.top-bounds.top-8,bounds.height-popup.offsetHeight-4))+'px';
-}
-window.addEventListener('resize',placePopup);
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && state.cell)selectArea(state.area);
-});
-el('map').addEventListener('click',event=>{
-  if(!event.target.closest('.cell,.marker') && state.cell)selectArea(state.area);
-});
-function enableMapPanning(map) {
-  map.setAttribute('preserveAspectRatio','xMidYMid slice');
-  const view = {x:90,y:82,width:520,height:431};
-  const viewportRatio=()=>map.clientWidth/map.clientHeight;
-  const maxWidth=()=>Math.min(768,580*viewportRatio());
-  let gesture = null;
-  let suppressClick = false;
-  function paint() {
-    const centerX=view.x+view.width/2, centerY=view.y+view.height/2;
-    view.width=Math.min(view.width,maxWidth());
-    view.height=view.width/viewportRatio();
-    view.x=Math.max(0,Math.min(768-view.width,centerX-view.width/2));
-    view.y=Math.max(0,Math.min(580-view.height,centerY-view.height/2));
-    map.setAttribute('viewBox',[view.x,view.y,view.width,view.height].join(' '));
-    map.updateMarkerScale();
-    placePopup();
-  }
-  map.setAttribute('tabindex','0');
-  map.setAttribute('aria-label','서울 지도. 휠로 확대 또는 축소, 드래그하거나 방향키로 이동');
-  const panel=map.parentElement;
-  panel.addEventListener('pointerdown',event=>{
-    if(!event.target.closest('#map,.marker'))return;
-    if(event.button!==0)return;
-    gesture={id:event.pointerId,x:event.clientX,y:event.clientY,startX:view.x,startY:view.y,moved:false};
-  });
-  window.addEventListener('pointermove',event=>{
-    if(!gesture || event.pointerId!==gesture.id)return;
-    const dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
-    if(Math.hypot(dx,dy)>5)gesture.moved=true;
-    if(!gesture.moved)return;
-    const matrix=map.getScreenCTM();
-    const scale=Math.hypot(matrix.a,matrix.b);
-    view.x=Math.max(0,Math.min(768-view.width,gesture.startX-dx/scale));
-    view.y=Math.max(0,Math.min(580-view.height,gesture.startY-dy/scale));
-    map.classList.add('panning');
-    paint();
-  });
-  window.addEventListener('pointerup',event=>{
-    if(!gesture || event.pointerId!==gesture.id)return;
-    suppressClick=gesture.moved;
-    gesture=null;
-    map.classList.remove('panning');
-    setTimeout(()=>suppressClick=false,0);
-  });
-  window.addEventListener('pointercancel',()=>{gesture=null;map.classList.remove('panning');});
-  panel.addEventListener('click',event=>{
-    if(suppressClick){event.stopImmediatePropagation();event.preventDefault();}
-  },true);
-  map.addEventListener('wheel',event=>{
-    event.preventDefault();
-    const point=map.createSVGPoint();
-    point.x=event.clientX;
-    point.y=event.clientY;
-    const anchor=point.matrixTransform(map.getScreenCTM().inverse());
-    const ratioX=(anchor.x-view.x)/view.width;
-    const ratioY=(anchor.y-view.y)/view.height;
-    const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?map.clientHeight:1);
-    const width=Math.max(200,Math.min(maxWidth(),view.width*Math.exp(Math.max(-180,Math.min(180,delta))*.002)));
-    view.height=width/viewportRatio();
-    view.width=width;
-    view.x=Math.max(0,Math.min(768-view.width,anchor.x-ratioX*view.width));
-    view.y=Math.max(0,Math.min(580-view.height,anchor.y-ratioY*view.height));
-    paint();
-  },{passive:false});
-  map.addEventListener('keydown',event=>{
-    const steps={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};
-    if(event.target!==map || !steps[event.key])return;
-    event.preventDefault();
-    view.x=Math.max(0,Math.min(768-view.width,view.x+steps[event.key][0]));
-    view.y=Math.max(0,Math.min(580-view.height,view.y+steps[event.key][1]));
-    paint();
-  });
-  paint();
-}
-enableMapPanning(el('map'));
-
-
 
 
 
