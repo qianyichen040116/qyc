@@ -211,7 +211,7 @@ function drawShares(target,activeTime,valueFor) {
 
 function drawDetail(target,state){
   target.replaceChildren();
-  const rows=slots.map((_,time)=>modes.map(mode=>selectedValue(mode.id,time)));
+  const rows=slots.map((_,time)=>modes.map(mode=>detailValue(mode.id,time)));
   const totals=rows.map(values=>values.some(value=>value!=null)?values.reduce((sum,value)=>sum+(value??0),0):null);
   const max=Math.max(1,...totals);
   rows.forEach((values,i)=>{
@@ -242,7 +242,7 @@ function drawDetail(target,state){
   return {rows,totals};
 }
 
-function describeDetail({rows,totals},time){
+function describeDetail({rows,totals},time,measure){
   const current=rows[time];
   const total=totals[time];
   if(!total)return '';
@@ -257,7 +257,7 @@ function describeDetail({rows,totals},time){
     if(change && change.change){
       const trend=change.value===change.before?'같고':change.value>change.before?'높고':'낮고';
       const share=change.change>0?'높습니다':'낮습니다';
-      return slots[time-1]+' 대비 '+change.label+' 수요 지수는 '+trend+', 비중은 '+Math.abs(change.change)+'%p '+share+'.';
+      return slots[time-1]+' 대비 '+change.label+' '+measure+'는 '+trend+', 비중은 '+Math.abs(change.change)+'%p '+share+'.';
     }
   }
   const highest=Math.max(...current);
