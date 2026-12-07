@@ -147,3 +147,5 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 #detail-breakdown span{display:grid;gap:3px;font-size:11px}
 #detail-breakdown b{font-size:clamp(14px,1.5vw,21px);color:var(--mode);font-variant-numeric:tabular-nums}
 
+.analysis-rail #detail-observation{margin:6px 0;padding-left:8px;border-left:2px solid var(--active-mode,#764271);font-size:11px;line-height:1.45}
+
