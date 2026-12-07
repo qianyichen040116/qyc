@@ -34,17 +34,21 @@ function selectedValue(mode,t){
   const total=record(state.area,mode,t)?.demandValue;
   return total==null?null:roundIndex(total*gridWeight(cell)/groupWeights[cell.nearest]);
 }
+function overviewValue(district,mode,t){
+  if(district)return districtValue(district,mode,t);
+  const values=places.map(([id])=>record(id,mode,t)?.demandValue).filter(value=>value!=null);
+  return values.length?values.reduce((sum,value)=>sum+value,0):null;
+}
 function renderAreaInfo(){
   const map=el('map');
   const district=map.focusedDistrict??map.hoveredDistrict;
   const info=el('info');
   const active=modes.find(mode=>mode.id===state.mode);
   const overview=!map.focusedDistrict;
-  info.innerHTML='<p class="tag">04 / '+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div><small>시뮬레이션 수요 지수 · 실제 이용 인원 아님</small>';
-  info.querySelector('h2').textContent=district?.dataset.name??'서울 자치구';
+  info.innerHTML='<p class="tag">'+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div><small>시뮬레이션 수요 지수 · 실제 이용 인원 아님</small>';
+  info.querySelector('h2').textContent=district?.dataset.name??'서울 전체';
   const stamp=info.querySelector('.stamp');
   stamp.textContent=district?slots[state.time]+(overview?' · 자치구 전체':state.cell?' · 선택 격자':' · 자치구 전체'):'지도에서 자치구에 마우스를 올리거나 선택하세요.';
-  if(!district)return;
   const indices=info.querySelector('.area-index');
   if(!overview){
     stamp.textContent+=' · '+active.label;
@@ -56,7 +60,7 @@ function renderAreaInfo(){
   }
   for(const mode of modes){
     const item=document.createElement('span');
-    const value=districtValue(district,mode.id,state.time);
+    const value=overviewValue(district,mode.id,state.time);
     item.style.setProperty('--mode',mode.color);
     item.textContent=mode.label+' ';
     const number=document.createElement('b');
@@ -65,7 +69,17 @@ function renderAreaInfo(){
     indices.append(item);
   }
 }
-el('map').addEventListener('districtpreview',renderAreaInfo);
+function renderAreaPanel(){
+  const map=el('map');
+  const district=map.hoveredDistrict;
+  const valueFor=(mode,t)=>map.focusedDistrict?selectedValue(mode,t):overviewValue(district,mode,t);
+  renderAreaInfo();
+  drawShares(el('shares'),state.time,valueFor);
+  const values=modes.map(mode=>valueFor(mode.id,state.time));
+  const total=values.reduce((sum,value)=>sum+(value??0),0);
+  el('share-label').textContent=total?modes.map((mode,i)=>mode.label+' '+(values[i]==null?'—':Math.round(values[i]/total*100)+'%')).join(' · '):'자치구를 탐색하면 교통수단 비율이 표시됩니다.';
+}
+el('map').addEventListener('districtpreview',renderAreaPanel);
 const hours=slots.map((slot,t)=>button(el('hours'),slot,()=>{state.time=t;render();}));
 const controls=modes.map((mode)=>{
   const b=button(el('modes'),mode.label,()=>{state.mode=mode.id;render();});
@@ -83,14 +97,13 @@ function render(){
   controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(modes[i].id===state.mode)));
   updateMap(state);
   drawTrend(document.querySelector('#timeline svg'),state);
-  drawShares(el('shares'),state);
+
   const [,ko,en]=places.find(p=>p[0]===state.area);
   const districtName=el('map').focusedDistrict?.dataset.name;
   const mode=modes.find(m=>m.id===state.mode);
   const displayValue=selectedValue(state.mode,state.time);
   const available=displayValue!=null;
-  renderAreaInfo();
-  const shares=modes.map(m=>selectedValue(m.id,state.time)??0);
+  renderAreaPanel();
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
   el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(state.mode,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
   el('detail-title').textContent=(districtName??ko)+' / '+scope+' / 시간대별 추이';
@@ -99,8 +112,6 @@ function render(){
   placePopup();
   if(state.cell)countUp(el('map-summary').querySelector('strong'),displayValue);
   drawDetail(el('detail-chart'),state);
-  const total=shares.reduce((a,b)=>a+b,0);
-  el('share-label').textContent=total?modes.map((m,i)=>m.label+' '+Math.round(shares[i]/total*100)+'%').join(' · '):'비율 데이터 없음';
 }
 render();
 
