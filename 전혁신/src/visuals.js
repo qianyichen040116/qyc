@@ -52,8 +52,13 @@ function makeMap(map, select) {
     lifted.setAttribute('d','');
     document.getElementById('district-hover').textContent='';
   });
-  const platform=svg('path',{class:'focus-platform-depth','fill-rule':'evenodd'},map);
   const surface=svg('g',{class:'focus-surface'},map);
+  const platform=svg('path',{id:'focus-platform-profile','fill-rule':'evenodd'},defs);
+  const sidewall=svg('g',{class:'focus-platform-depth','aria-hidden':'true'},surface);
+  for(let depth=20;depth>=1;depth--){
+    const shade=depth<=3?'#adb9ad':depth>=17?'#637777':'#83958d';
+    svg('use',{href:'#focus-platform-profile',transform:'translate(0 '+depth+')',fill:shade},sidewall);
+  }
   const face=svg('path',{class:'focus-platform-face','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'},surface);
   const layer=svg('g',{'clip-path':'url(#city)'},surface);
   const columns=svg('g',{'pointer-events':'none'},surface);
