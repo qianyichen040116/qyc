@@ -66,3 +66,11 @@ h1{font-size:clamp(34px,4.2vw,65px);color:#37464b65}
 .base-region{fill:#d5dfdc;stroke:#f5f2ea;stroke-width:1.5;transition:fill .28s ease,stroke .28s ease}
 .base-region.active-region{fill:#c4d5ce;stroke:#fffaf1}
 @media(prefers-reduced-motion:reduce){.base-region{transition:none}}
+
+
+.map{background:radial-gradient(ellipse at 42% 48%,#f7f3eb,#dfdad0);background-image:radial-gradient(#a09a873b .65px,transparent .75px),radial-gradient(ellipse at 42% 48%,#f7f3eb,#dfdad0);background-size:7px 7px,100% 100%}
+.base-region{stroke:#fbf7ed;stroke-width:1.4}
+.district-lift{fill:#e2e9e2;stroke:#70877c;stroke-width:1.4;pointer-events:none;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 3px 2px #41554d45)}
+#district-hover{font-weight:750;color:#35574c}
+#district-hover:empty{display:none}
+
