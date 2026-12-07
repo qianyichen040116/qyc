@@ -1,5 +1,15 @@
 const state={area:'hongdae',time:2,cell:null};
 const el=id=>document.getElementById(id);
+const dateLabel=date=>date.replaceAll('-','.');
+const slotLabel=time=>{
+  const date=time<2?scenarioNight.startDate:scenarioNight.endDate;
+  return dateLabel(date).slice(5)+' '+slots[time];
+};
+for(const [id,date,clock] of [['snapshot-start',scenarioNight.startDate,'22:00'],['snapshot-end',scenarioNight.endDate,'04:00']]){
+  const node=el(id);
+  node.dateTime=date+'T'+clock+'+09:00';
+  node.textContent=dateLabel(date)+' '+clock;
+}
 const selectArea=(area,cell=null)=>{Object.assign(state,{area,cell});render();};
 const updateMap=makeMap(el('map'),selectArea);
 function button(parent,label,action){
@@ -52,7 +62,7 @@ function renderAreaInfo(){
   info.innerHTML='<p class="tag">'+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div><small>시뮬레이션 수요 지수 · 실제 이용 인원 아님</small>';
   info.querySelector('h2').textContent=district?.dataset.name??'서울 전체';
   const stamp=info.querySelector('.stamp');
-  stamp.textContent=district?slots[state.time]+(overview?' · 자치구 전체':state.cell?' · 선택 격자':' · 자치구 전체'):'지도에서 자치구에 마우스를 올리거나 선택하세요.';
+  stamp.textContent=district?slotLabel(state.time)+(overview?' · 자치구 전체':state.cell?' · 선택 격자':' · 자치구 전체'):'지도에서 자치구에 마우스를 올리거나 선택하세요.';
   const indices=info.querySelector('.area-index');
   if(!overview){
     stamp.textContent+=' · '+active.label;
@@ -152,7 +162,7 @@ function render(){
   const available=displayValue!=null;
   renderAreaPanel();
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
-  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(allMode.id,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
+  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slotLabel(state.time)+' · '+mode.label+'</span><strong>'+ (available?selectedValue(allMode.id,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
   el('detail-content').hidden=!districtName;
   el('detail-title').textContent=districtName?districtName+' / '+scope:'교통수단별 수요';
   const breakdown=el('detail-breakdown');
@@ -169,7 +179,7 @@ function render(){
       breakdown.append(item);
     }
   }
-  el('detail-note').textContent=districtName?slots[state.time]+' · 시뮬레이션 수요 지수':'지도에서 자치구를 선택하면 수단별 수요가 표시됩니다.';
+  el('detail-note').textContent=districtName?slotLabel(state.time)+' · 시뮬레이션 수요 지수':'지도에서 자치구를 선택하면 수단별 수요가 표시됩니다.';
   el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td>'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   placePopup();
   if(state.cell)countUp(el('map-summary').querySelector('strong'),displayValue);
