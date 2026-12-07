@@ -104,6 +104,25 @@ function enableMapPanning(map) {
   const panel=map.parentElement;
   const reset=el('map-reset');
   let overview;
+  let cameraFrame;
+  function easeCamera(from,to){
+    cancelAnimationFrame(cameraFrame);
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+      Object.assign(view,to);
+      paint();
+      return;
+    }
+    const start=performance.now();
+    function step(now){
+      const t=Math.min(1,(now-start)/790);
+      const progress=t*t*(3-2*t);
+      for(const key of Object.keys(to))view[key]=from[key]+(to[key]-from[key])*progress;
+      paint();
+      if(t<1)cameraFrame=requestAnimationFrame(step);
+    }
+    Object.assign(view,from);
+    cameraFrame=requestAnimationFrame(step);
+  }
   map.focusDistrict=district=>{
     if(map.focusedDistrict)return;
     overview={...view};
@@ -116,18 +135,18 @@ function enableMapPanning(map) {
     panel.classList.add('district-focused');
     reset.hidden=false;
     el('district-hover').textContent=district.dataset.name;
-    paint();
+    easeCamera(overview,{...view});
     selectArea(state.area);
     reset.focus({preventScroll:true});
   };
   function exitDistrict(){
     if(!map.focusedDistrict)return;
     map.focusedDistrict=null;
-    Object.assign(view,overview);
+    const closeUp={...view};
     panel.classList.remove('district-focused');
     reset.hidden=true;
     el('district-hover').textContent='';
-    paint();
+    easeCamera(closeUp,overview);
     selectArea(state.area);
     map.focus({preventScroll:true});
   }
@@ -191,6 +210,7 @@ function enableMapPanning(map) {
   paint();
 }
 enableMapPanning(el('map'));
+
 
 
 
