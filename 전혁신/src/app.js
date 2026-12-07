@@ -1,4 +1,4 @@
-const state={area:'hongdae',mode:'bus',time:2,cell:null};
+const state={area:'hongdae',mode:'all',time:2,cell:null};
 const el=id=>document.getElementById(id);
 const selectArea=(area,cell=null)=>{Object.assign(state,{area,cell});render();};
 const updateMap=makeMap(el('map'),selectArea);
@@ -9,7 +9,7 @@ function button(parent,label,action){
 }
 const cellGroups=places.map((_,i)=>el("map").cells.filter(c=>c.nearest===i));
 function selectedValue(mode,t){
-  const total=record(state.area,mode,t)?.demandValue;
+  const total=demandFor(state.area,mode,t);
   if(total==null || !state.cell)return total;
   const cell=state.cell.cellData;
   const weight=c=>Math.exp(-c.distances[cell.nearest]/1800);
@@ -17,7 +17,7 @@ function selectedValue(mode,t){
   return Math.round(total*weight(cell)/group.reduce((sum,c)=>sum+weight(c),0)*100)/100;
 }
 const hours=slots.map((slot,t)=>button(el('hours'),slot,()=>{state.time=t;render();}));
-const controls=modes.map((mode)=>{
+const controls=displayModes.map((mode)=>{
   const b=button(el('modes'),mode.label,()=>{state.mode=mode.id;render();});
   b.style.setProperty('--mode',mode.color);
   const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},b);
@@ -30,23 +30,23 @@ const controls=modes.map((mode)=>{
 function render(){
 
   hours.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.time)));
-  controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(modes[i].id===state.mode)));
+  controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(displayModes[i].id===state.mode)));
   updateMap(state);
   drawTrend(document.querySelector('#timeline svg'),state);
   drawShares(el('shares'),state);
   const [,ko,en]=places.find(p=>p[0]===state.area);
-  const mode=modes.find(m=>m.id===state.mode);
+  const mode=displayModes.find(m=>m.id===state.mode);
   const data=record(state.area,state.mode,state.time);
-  const available=data?.status==='available';
+  const available=selectedValue(state.mode,state.time)!=null;
   el('info').innerHTML='<p class="tag">04 / SELECTED AREA</p><h2></h2><p class="stamp"></p><strong></strong><small></small>';
   el('info').querySelector('h2').textContent=ko+' / '+en.toUpperCase();
   el('info').querySelector('.stamp').textContent=slots[state.time]+' · '+mode.label;
   const displayValue=available?selectedValue(state.mode,state.time):null;
   countUp(el('info').querySelector('strong'),displayValue);
-  el('info').querySelector('small').textContent=available?'수요 지수 · '+data.demandLevel+' · 시뮬레이션 데이터':data?'운행 없음으로 설정된 시나리오 · 실제 시간표는 역별 확인':'데이터 없음';
+  el('info').querySelector('small').textContent=available?(state.mode==='all'?'모의 수요 지수 합계 · 이용 불가 수단 제외':'모의 수요 지수 · '+data.demandLevel):data?'운행 없음으로 설정된 시나리오 · 실제 시간표는 역별 확인':'데이터 없음';
   const shares=modes.map(m=>selectedValue(m.id,state.time)??0);
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
-  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+ko+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(state.mode,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
+  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+ko+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(state.mode,state.time):'—')+'</strong><small>'+ (available?'모의 수요 지수':'이용 정보 없음')+'</small>';
   el('detail-title').textContent=ko+' / '+scope+' / 시간대별 추이';
   el('detail-note').textContent='시뮬레이션 수요 지수 · '+(state.cell?'선택한 격자의 추정값입니다.':'선택한 권역의 합계입니다.')+' 실제 이용 인원은 아닙니다.';
   el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td class="'+(m.id===state.mode?'active-mode':'')+'">'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
@@ -157,6 +157,7 @@ function enableMapPanning(map) {
   paint();
 }
 enableMapPanning(el('map'));
+
 
 
 
