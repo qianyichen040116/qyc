@@ -130,3 +130,13 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 .bottom #info .tag{margin:0 0 3px;font-size:10px}
 @media(max-width:720px){.bottom > .area-shares{display:block}.poster > .bottom{column-gap:9px}}
 
+#timeline{grid-template-columns:21px auto minmax(0,1fr)}
+#timeline svg{grid-column:3}
+#hours{grid-column:2}
+#time-slider{position:relative;grid-area:1/1;min-height:0;border-radius:10px;cursor:ns-resize;touch-action:none}
+#time-slider::before{content:"";position:absolute;top:8.333%;bottom:8.333%;left:50%;width:3px;transform:translateX(-50%);background:#d4cdc2;border-radius:5px}
+#time-slider span{position:absolute;top:var(--time-position);left:50%;transform:translate(-50%,-50%);width:13px;height:23px;border:2px solid #fffaf3;border-radius:8px;background:#a8444c;box-shadow:0 1px 4px #39302c40;transition:top 140ms ease-out;pointer-events:none}
+#time-slider:focus-visible{outline:2px solid #a8444c;outline-offset:1px}
+@media(max-width:720px){#timeline{grid-template-columns:17px auto minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#time-slider span{transition:none}}
+
