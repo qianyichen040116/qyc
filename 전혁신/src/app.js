@@ -8,14 +8,64 @@ function button(parent,label,action){
   return b;
 }
 const cellGroups=places.map((_,i)=>el("map").cells.filter(c=>c.nearest===i));
-function selectedValue(mode,t){
-  const total=record(state.area,mode,t)?.demandValue;
-  if(total==null || !state.cell)return total;
-  const cell=state.cell.cellData;
-  const weight=c=>Math.exp(-c.distances[cell.nearest]/1800);
-  const group=cellGroups[cell.nearest];
-  return Math.round(total*weight(cell)/group.reduce((sum,c)=>sum+weight(c),0)*100)/100;
+const gridWeight=cell=>Math.exp(-cell.distances[cell.nearest]/1800);
+const groupWeights=cellGroups.map(group=>group.reduce((sum,cell)=>sum+gridWeight(cell),0));
+const districtWeights=new Map();
+for(const cell of el('map').cells){
+  if(!cell.district)continue;
+  if(!districtWeights.has(cell.district))districtWeights.set(cell.district,places.map(()=>0));
+  districtWeights.get(cell.district)[cell.nearest]+=gridWeight(cell)/groupWeights[cell.nearest];
 }
+const roundIndex=value=>Math.round(value*100)/100;
+function districtValue(district,mode,t){
+  const weights=districtWeights.get(district);
+  const values=places.flatMap(([id],i)=>{
+    const value=record(id,mode,t)?.demandValue;
+    return value!=null && weights?.[i]>0?[value*weights[i]]:[];
+  });
+  return values.length?roundIndex(values.reduce((sum,value)=>sum+value,0)):null;
+}
+function selectedValue(mode,t){
+  const cell=state.cell?.cellData;
+  if(!cell){
+    const district=el('map').focusedDistrict;
+    return district?districtValue(district,mode,t):record(state.area,mode,t)?.demandValue??null;
+  }
+  const total=record(state.area,mode,t)?.demandValue;
+  return total==null?null:roundIndex(total*gridWeight(cell)/groupWeights[cell.nearest]);
+}
+function renderAreaInfo(){
+  const map=el('map');
+  const district=map.focusedDistrict??map.hoveredDistrict;
+  const info=el('info');
+  const active=modes.find(mode=>mode.id===state.mode);
+  const overview=!map.focusedDistrict;
+  info.innerHTML='<p class="tag">04 / '+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div><small>시뮬레이션 수요 지수 · 실제 이용 인원 아님</small>';
+  info.querySelector('h2').textContent=district?.dataset.name??'서울 자치구';
+  const stamp=info.querySelector('.stamp');
+  stamp.textContent=district?slots[state.time]+(overview?' · 자치구 전체':state.cell?' · 선택 격자':' · 자치구 전체'):'지도에서 자치구에 마우스를 올리거나 선택하세요.';
+  if(!district)return;
+  const indices=info.querySelector('.area-index');
+  if(!overview){
+    stamp.textContent+=' · '+active.label;
+    const number=document.createElement('strong');
+    indices.append(number);
+    countUp(number,selectedValue(state.mode,state.time));
+    if(selectedValue(state.mode,state.time)==null)number.title='이용 정보 없음';
+    return;
+  }
+  for(const mode of modes){
+    const item=document.createElement('span');
+    const value=districtValue(district,mode.id,state.time);
+    item.style.setProperty('--mode',mode.color);
+    item.textContent=mode.label+' ';
+    const number=document.createElement('b');
+    number.textContent=value??'—';
+    item.append(number);
+    indices.append(item);
+  }
+}
+el('map').addEventListener('districtpreview',renderAreaInfo);
 const hours=slots.map((slot,t)=>button(el('hours'),slot,()=>{state.time=t;render();}));
 const controls=modes.map((mode)=>{
   const b=button(el('modes'),mode.label,()=>{state.mode=mode.id;render();});
@@ -37,14 +87,9 @@ function render(){
   const [,ko,en]=places.find(p=>p[0]===state.area);
   const districtName=el('map').focusedDistrict?.dataset.name;
   const mode=modes.find(m=>m.id===state.mode);
-  const data=record(state.area,state.mode,state.time);
-  const available=data?.status==='available';
-  el('info').innerHTML='<p class="tag">04 / SELECTED AREA</p><h2></h2><p class="stamp"></p><strong></strong><small></small>';
-  el('info').querySelector('h2').textContent=districtName??(ko+' / '+en.toUpperCase());
-  el('info').querySelector('.stamp').textContent=slots[state.time]+' · '+mode.label;
-  const displayValue=available?selectedValue(state.mode,state.time):null;
-  countUp(el('info').querySelector('strong'),displayValue);
-  el('info').querySelector('small').textContent=available?'수요 지수 · '+data.demandLevel+' · 시뮬레이션 데이터':data?'운행 없음으로 설정된 시나리오 · 실제 시간표는 역별 확인':'데이터 없음';
+  const displayValue=selectedValue(state.mode,state.time);
+  const available=displayValue!=null;
+  renderAreaInfo();
   const shares=modes.map(m=>selectedValue(m.id,state.time)??0);
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
   el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(state.mode,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
@@ -127,6 +172,7 @@ function enableMapPanning(map) {
     if(map.focusedDistrict)return;
     overview={...view};
     map.focusedDistrict=district;
+    map.hoveredDistrict=null;
     const bounds=district.getBBox();
     view.width=Math.max(bounds.width+36,(bounds.height+36)*viewportRatio());
     view.height=view.width/viewportRatio();
