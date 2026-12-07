@@ -118,3 +118,8 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
   .analysis-rail #detail-chart{max-width:480px}
 }
 
+.area-index{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:4px;margin:5px 0;font-size:11px}
+.area-index span{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.area-index b{color:var(--mode);font-size:16px;font-variant-numeric:tabular-nums}
+.area-index:empty{display:none}
+
