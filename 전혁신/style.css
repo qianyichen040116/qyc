@@ -153,3 +153,43 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 .snapshot-zone{color:#53595a;font-weight:500}
 
 
+/* The surrounding panels share a light frame while the map keeps its own surface. */
+:root{background:#e8e9ef}
+body{background:radial-gradient(ellipse at 50% 0%,#fafafd 0%,#eeeff5 48%,#e2e4eb 100%);min-height:100vh}
+main{padding-top:20px;padding-bottom:24px}
+header{color:#535867;border-color:#d4d7e1;padding-bottom:9px}
+main > h1{color:#272d40;margin:13px 0 17px;letter-spacing:-.06em}
+.poster{--panel-ink:#30364a;--panel-line:#dfe2eb;--panel-white:#fafbfe;border:0;border-radius:16px;background:#f0f1f7;box-shadow:0 0 0 1px #fff,0 0 0 6px #ffffff59,0 15px 36px #373e581c;color:var(--panel-ink)}
+.poster > aside{margin:12px 10px 12px 12px;padding:16px 12px 13px;border:1px solid #fff;border-radius:12px;background:linear-gradient(180deg,#fff,#f7f8fc);box-shadow:0 5px 14px #343d6010}
+.poster aside .brand{color:#535b73;border-bottom-color:var(--panel-line);padding-bottom:11px}
+.poster .tag{color:#5d5486;letter-spacing:.065em}
+.poster .timeline-heading{align-items:center;margin-top:11px}
+.poster .timeline-heading .tag{margin:0}
+.poster aside h2{margin-top:10px;line-height:1.16}
+.poster aside .hint{margin:8px 0 0}
+#hours button[aria-pressed=true]{border-color:#766995;color:#504470;background:#eeebf6;border-radius:0 5px 5px 0}
+#time-slider::before{background:#dedbe8}
+#time-slider span{background:#766995}
+.poster > .bottom{margin:10px 0 12px;padding:11px 14px;border:1px solid #fff;border-radius:11px;background:var(--panel-white);box-shadow:0 4px 14px #343d600e}
+.bottom #info{border-left-color:var(--panel-line)}
+.bottom .area-index{row-gap:3px}
+.poster > .analysis-rail{margin:12px 12px 12px 10px;border:1px solid #fff;border-radius:12px;padding:15px 13px;background:linear-gradient(180deg,#fff,#f1f3fa);box-shadow:0 5px 14px #343d6010}
+.analysis-rail #detail-breakdown,.analysis-rail table :is(th,td){border-color:var(--panel-line)}
+.analysis-rail .active-row{background:#ebe7f4}
+.analysis-rail #detail-content{margin-top:12px}
+.analysis-rail #detail-chart{margin:12px 0 10px}
+@media(min-width:1001px){
+  .poster > .analysis-rail{grid-row:1/3}
+  .poster > .bottom{grid-column:2}
+}
+@media(max-width:1000px){
+  .poster > .bottom,.poster > .analysis-rail{margin:10px}
+  .poster > .analysis-rail{margin-top:0}
+  .poster > aside{margin:8px 6px 8px 8px;padding:11px 6px}
+  .poster aside h2{margin-top:7px}
+}
+@media(max-width:720px){
+  .poster > .bottom{padding:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  main > h1{margin-block:12px}
+}
+
