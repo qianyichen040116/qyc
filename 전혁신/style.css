@@ -149,3 +149,6 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 
 .analysis-rail #detail-observation{margin:6px 0;padding-left:8px;border-left:2px solid var(--active-mode,#764271);font-size:11px;line-height:1.45}
 
+.snapshot-date{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:3px;font-weight:750;font-variant-numeric:tabular-nums}
+.snapshot-zone{color:#53595a;font-weight:500}
+
