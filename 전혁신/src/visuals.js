@@ -206,26 +206,57 @@ function drawShares(target,activeTime,valueFor) {
 
 function drawDetail(target,state){
   target.replaceChildren();
-  const values=slots.map((_,i)=>selectedValue(allMode.id,i));
-  const max=Math.max(1,...values.filter(v=>v!=null));
-  const color=allMode.color;
-  values.forEach((value,i)=>{
-    const x=44+i*98, y=value==null?0:value/max*110;
-    svg('line',{x1:x-12,x2:x+58,y1:145,y2:145,stroke:'#c7c2b8'},target);
-    const bar=value==null?null:svg('rect',{x,y:145,width:46,height:0,fill:color,opacity:i===state.time?1:.53},target);
+  const rows=slots.map((_,time)=>modes.map(mode=>selectedValue(mode.id,time)));
+  const totals=rows.map(values=>values.some(value=>value!=null)?values.reduce((sum,value)=>sum+(value??0),0):null);
+  const max=Math.max(1,...totals);
+  rows.forEach((values,i)=>{
+    const x=44+i*98;
+    const total=totals[i];
     const label=svg('text',{x:x+23,y:138,'text-anchor':'middle',class:'bar-value'},target);
-    countUp(label,value);
-    if(bar)animateValue(bar,progress=>{
-      bar.setAttribute('y',145-y*progress);
-      bar.setAttribute('height',y*progress);
-      label.setAttribute('y',Math.max(19,138-y*progress));
+    svg('line',{x1:x-12,x2:x+58,y1:145,y2:145,stroke:'#c7c2b8'},target);
+    countUp(label,total==null?null:roundIndex(total));
+    let offset=0;
+    const segments=[];
+    values.forEach((value,index)=>{
+      if(!(value>0))return;
+      const height=value/max*110;
+      const bar=svg('rect',{x,y:145,width:46,height:0,fill:modes[index].color,opacity:i===state.time?1:.64},target);
+      svg('title',{},bar).textContent=slots[i]+' '+modes[index].label+' '+value.toFixed(2);
+      offset+=height;
+      segments.push({bar,height,offset});
+    });
+    if(segments.length)animateValue(label,progress=>{
+      for(const {bar,height,offset} of segments){
+        bar.setAttribute('y',145-offset*progress);
+        bar.setAttribute('height',height*progress);
+      }
+      label.setAttribute('y',138-offset*progress);
     });
     svg('text',{x:x+23,y:169,'text-anchor':'middle',class:'bar-time'},target).textContent=slots[i].slice(0,5);
   });
+  return {rows,totals};
 }
 
-
-
-
-
+function describeDetail({rows,totals},time){
+  const current=rows[time];
+  const total=totals[time];
+  if(!total)return '';
+  const previous=rows[time-1];
+  const previousTotal=totals[time-1];
+  if(previousTotal){
+    const changes=modes.flatMap((mode,i)=>current[i]==null || previous[i]==null?[]:[{
+      label:mode.label,value:current[i],before:previous[i],
+      change:Math.round((current[i]/total-previous[i]/previousTotal)*1000)/10
+    }]).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change));
+    const change=changes[0];
+    if(change && change.change){
+      const trend=change.value===change.before?'같고':change.value>change.before?'높고':'낮고';
+      const share=change.change>0?'높습니다':'낮습니다';
+      return slots[time-1]+' 대비 '+change.label+' 수요 지수는 '+trend+', 비중은 '+Math.abs(change.change)+'%p '+share+'.';
+    }
+  }
+  const highest=Math.max(...current);
+  const leaders=modes.filter((_,i)=>current[i]===highest).map(mode=>mode.label);
+  return leaders.join('·')+'의 비중이 '+Math.round(highest/total*100)+'%로 가장 높습니다.';
+}
 
