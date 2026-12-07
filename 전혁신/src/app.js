@@ -1,4 +1,4 @@
-const state={area:'hongdae',mode:'bus',time:2,cell:null};
+const state={area:'hongdae',time:2,cell:null};
 const el=id=>document.getElementById(id);
 const selectArea=(area,cell=null)=>{Object.assign(state,{area,cell});render();};
 const updateMap=makeMap(el('map'),selectArea);
@@ -26,6 +26,10 @@ function districtValue(district,mode,t){
   return values.length?roundIndex(values.reduce((sum,value)=>sum+value,0)):null;
 }
 function selectedValue(mode,t){
+  if(mode===allMode.id){
+    const values=modes.map(item=>selectedValue(item.id,t)).filter(value=>value!=null);
+    return values.length?roundIndex(values.reduce((sum,value)=>sum+value,0)):null;
+  }
   const cell=state.cell?.cellData;
   if(!cell){
     const district=el('map').focusedDistrict;
@@ -43,7 +47,7 @@ function renderAreaInfo(){
   const map=el('map');
   const district=map.focusedDistrict??map.hoveredDistrict;
   const info=el('info');
-  const active=modes.find(mode=>mode.id===state.mode);
+  const active=allMode;
   const overview=!map.focusedDistrict;
   info.innerHTML='<p class="tag">'+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div><small>시뮬레이션 수요 지수 · 실제 이용 인원 아님</small>';
   info.querySelector('h2').textContent=district?.dataset.name??'서울 전체';
@@ -54,8 +58,8 @@ function renderAreaInfo(){
     stamp.textContent+=' · '+active.label;
     const number=document.createElement('strong');
     indices.append(number);
-    countUp(number,selectedValue(state.mode,state.time));
-    if(selectedValue(state.mode,state.time)==null)number.title='이용 정보 없음';
+    countUp(number,selectedValue(allMode.id,state.time));
+    if(selectedValue(allMode.id,state.time)==null)number.title='이용 정보 없음';
     return;
   }
   for(const mode of modes){
@@ -121,14 +125,15 @@ el('timeline').addEventListener('wheel',event=>{
   setTime(state.time+Math.sign(wheelDistance));
   wheelDistance=0;
 },{passive:false});
-const controls=modes.map((mode)=>{
-  const b=button(el('modes'),mode.label,()=>{state.mode=mode.id;render();});
-  b.style.setProperty('--mode',mode.color);
-  const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},b);
+for(const mode of modes){
+  const item=document.createElement('span');
+  item.textContent=mode.label;
+  item.style.setProperty('--mode',mode.color);
+  const icon=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'},item);
   svg('path',{d:mode.icon,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linejoin':'round'},icon);
-  b.prepend(icon);
-  return b;
-});
+  item.prepend(icon);
+  el('modes').append(item);
+}
 
 
 function render(){
@@ -137,21 +142,35 @@ function render(){
   timeSlider.setAttribute('aria-valuetext',slots[state.time]);
   timeSlider.style.setProperty('--time-position',((state.time+.5)/slots.length*100)+'%');
   hours.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.time)));
-  controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(modes[i].id===state.mode)));
   updateMap(state);
   drawTrend(document.querySelector('#timeline svg'),state);
 
   const [,ko,en]=places.find(p=>p[0]===state.area);
   const districtName=el('map').focusedDistrict?.dataset.name;
-  const mode=modes.find(m=>m.id===state.mode);
-  const displayValue=selectedValue(state.mode,state.time);
+  const mode=allMode;
+  const displayValue=selectedValue(allMode.id,state.time);
   const available=displayValue!=null;
   renderAreaPanel();
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
-  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(state.mode,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
-  el('detail-title').textContent=(districtName??ko)+' / '+scope+' / 시간대별 추이';
-  el('detail-note').textContent='시뮬레이션 수요 지수 · '+(state.cell?'선택한 격자의 추정값입니다.':'선택한 권역의 합계입니다.')+' 실제 이용 인원은 아닙니다.';
-  el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td class="'+(m.id===state.mode?'active-mode':'')+'">'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+  el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slots[state.time]+' · '+mode.label+'</span><strong>'+ (available?selectedValue(allMode.id,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
+  el('detail-content').hidden=!districtName;
+  el('detail-title').textContent=districtName?districtName+' / '+scope:'교통수단별 수요';
+  const breakdown=el('detail-breakdown');
+  breakdown.replaceChildren();
+  if(districtName){
+    for(const mode of modes){
+      const item=document.createElement('span');
+      item.style.setProperty('--mode',mode.color);
+      item.textContent=mode.label;
+      const number=document.createElement('b');
+      const value=selectedValue(mode.id,state.time);
+      number.textContent=value==null?'—':value.toFixed(2);
+      item.append(number);
+      breakdown.append(item);
+    }
+  }
+  el('detail-note').textContent=districtName?slots[state.time]+' · 시뮬레이션 수요 지수':'지도에서 자치구를 선택하면 수단별 수요가 표시됩니다.';
+  el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td>'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   placePopup();
   if(state.cell)countUp(el('map-summary').querySelector('strong'),displayValue);
   drawDetail(el('detail-chart'),state);
