@@ -102,8 +102,41 @@ function enableMapPanning(map) {
   map.setAttribute('tabindex','0');
   map.setAttribute('aria-label','서울 지도. 휠로 확대 또는 축소, 드래그하거나 방향키로 이동');
   const panel=map.parentElement;
+  const reset=el('map-reset');
+  let overview;
+  map.focusDistrict=district=>{
+    if(map.focusedDistrict)return;
+    overview={...view};
+    map.focusedDistrict=district;
+    const bounds=district.getBBox();
+    view.width=Math.max(bounds.width+36,(bounds.height+36)*viewportRatio());
+    view.height=view.width/viewportRatio();
+    view.x=bounds.x+(bounds.width-view.width)/2;
+    view.y=bounds.y+(bounds.height-view.height)/2;
+    panel.classList.add('district-focused');
+    reset.hidden=false;
+    el('district-hover').textContent=district.dataset.name;
+    paint();
+    selectArea(state.area);
+    reset.focus({preventScroll:true});
+  };
+  function exitDistrict(){
+    if(!map.focusedDistrict)return;
+    map.focusedDistrict=null;
+    Object.assign(view,overview);
+    panel.classList.remove('district-focused');
+    reset.hidden=true;
+    el('district-hover').textContent='';
+    paint();
+    selectArea(state.area);
+    map.focus({preventScroll:true});
+  }
+  reset.addEventListener('click',exitDistrict);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !state.cell)exitDistrict();
+  });
   panel.addEventListener('pointerdown',event=>{
-    if(!event.target.closest('#map,.marker'))return;
+    if(map.focusedDistrict || !event.target.closest('#map,.marker'))return;
     if(event.button!==0)return;
     gesture={id:event.pointerId,x:event.clientX,y:event.clientY,startX:view.x,startY:view.y,moved:false};
   });
@@ -131,6 +164,7 @@ function enableMapPanning(map) {
     if(suppressClick){event.stopImmediatePropagation();event.preventDefault();}
   },true);
   map.addEventListener('wheel',event=>{
+    if(map.focusedDistrict)return;
     event.preventDefault();
     const point=map.createSVGPoint();
     point.x=event.clientX;
@@ -148,7 +182,7 @@ function enableMapPanning(map) {
   },{passive:false});
   map.addEventListener('keydown',event=>{
     const steps={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]};
-    if(event.target!==map || !steps[event.key])return;
+    if(map.focusedDistrict || event.target!==map || !steps[event.key])return;
     event.preventDefault();
     view.x=Math.max(0,Math.min(768-view.width,view.x+steps[event.key][0]));
     view.y=Math.max(0,Math.min(580-view.height,view.y+steps[event.key][1]));
@@ -157,6 +191,9 @@ function enableMapPanning(map) {
   paint();
 }
 enableMapPanning(el('map'));
+
+
+
 
 
 
