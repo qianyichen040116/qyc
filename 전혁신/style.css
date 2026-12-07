@@ -140,3 +140,10 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 @media(max-width:720px){#timeline{grid-template-columns:17px auto minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){#time-slider span{transition:none}}
 
+#modes > span{display:inline-flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap}
+#modes > span svg{width:18px}
+#detail-content[hidden]{display:none}
+#detail-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-block:1px solid #d4ccc2;padding:8px 0}
+#detail-breakdown span{display:grid;gap:3px;font-size:11px}
+#detail-breakdown b{font-size:clamp(14px,1.5vw,21px);color:var(--mode);font-variant-numeric:tabular-nums}
+
