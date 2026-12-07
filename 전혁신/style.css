@@ -152,8 +152,4 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 .snapshot-date{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:3px;font-weight:750;font-variant-numeric:tabular-nums}
 .snapshot-zone{color:#53595a;font-weight:500}
 
-.surrounding-basemap{opacity:.56;filter:grayscale(.75) sepia(.12) hue-rotate(153deg) saturate(.8) contrast(.82);transition:opacity 420ms ease}
-.district-focused .surrounding-basemap{opacity:.16}
-.basemap-credit{position:absolute;bottom:6px;right:8px;z-index:1;padding:2px 4px;background:#f7f3eacb;color:#50585a;font-size:9px}
-@media(prefers-reduced-motion:reduce){.surrounding-basemap{transition:none}}
 
