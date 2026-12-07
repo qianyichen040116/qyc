@@ -3,11 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전혁신</title>
-<link rel="stylesheet" href="./style.css?v=district-depth-v15">
+<link rel="stylesheet" href="./style.css?v=ridership-estimate-v19">
 <script defer src="./src/geography.js"></script><script defer src="./src/districts.js?v=district-columns-v4"></script>
 <script defer src="./src/mobility.js?v=night-snapshot-v11"></script>
 <script defer src="./src/visuals.js?v=district-depth-v15"></script>
-<script defer src="./src/app.js?v=area-note-v18"></script>
+<script defer src="./src/app.js?v=ridership-estimate-v19"></script>
 <main>
 <header><span>한양대학교 ERICA캠퍼스 · 정보서비스디자인</span><span>융합디자인 · 전혁신</span></header>
 <h1>SEOUL NIGHT MOBILITY</h1>
@@ -20,7 +20,7 @@
 
 <button type="button" id="map-reset" hidden>↶ 전체 지도</button><div id="map-summary" hidden aria-live="polite"></div>
 </section>
-<section class="deep analysis-rail" aria-labelledby="detail-title"><p class="tag">05 / AREA EXPLORER</p><h2 id="detail-title"></h2><p id="detail-note"></p><div id="detail-content" hidden><div id="detail-breakdown" aria-label="현재 시간대의 수단별 수요"></div><svg id="detail-chart" viewBox="0 0 650 180" role="img" aria-label="택시, 심야버스, 지하철의 시간대별 누적 수요 지수"></svg><p id="detail-observation" hidden></p><div id="detail-data"></div></div></section>
+<section class="deep analysis-rail" aria-labelledby="detail-title"><p class="tag">05 / AREA EXPLORER</p><h2 id="detail-title"></h2><p id="detail-note"></p><div id="detail-content" hidden><div id="detail-breakdown" aria-label="현재 시간대의 수단별 수요"></div><svg id="detail-chart" viewBox="0 0 650 180" role="img" aria-label="택시, 심야버스, 지하철의 시간대별 누적 수요 지수"></svg><p id="detail-observation" hidden></p><div id="detail-data"></div><details id="ridership-estimate"><summary>승차 건수 환산</summary><p>같은 자치구·시간대의 실측 승차 건수을 입력하세요. 선택 격자의 지수 비중으로 배분한 추정 승차 건수입니다.</p><div id="ridership-rows"></div></details></div></section>
 <section class="bottom" aria-labelledby="area-panel-heading"><h2 class="tag" id="area-panel-heading">03–04 / HOW WE MOVE BY AREA</h2><div class="area-shares"><div id="modes" aria-label="포함된 교통수단"></div><svg id="shares" viewBox="0 0 200 78" role="img" aria-label="선택 지역의 수단별 수요 지수 비중"></svg><small id="share-label"></small></div><div id="info" aria-live="polite"></div></section>
 </div>
 </main>
