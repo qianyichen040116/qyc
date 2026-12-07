@@ -123,3 +123,10 @@ main > h1{position:static;height:auto;writing-mode:horizontal-tb;color:#293336;f
 .area-index b{color:var(--mode);font-size:16px;font-variant-numeric:tabular-nums}
 .area-index:empty{display:none}
 
+.poster > .bottom{gap:5px 20px;align-items:center}
+#area-panel-heading{grid-column:1/-1;margin:0;font-size:12px}
+.bottom > .area-shares{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,155px);align-items:center;column-gap:12px}
+.bottom #info{align-self:stretch}
+.bottom #info .tag{margin:0 0 3px;font-size:10px}
+@media(max-width:720px){.bottom > .area-shares{display:block}.poster > .bottom{column-gap:9px}}
+
