@@ -15,7 +15,10 @@ function inside(x,y,ring) {
 }
 function makeMap(map, select) {
   const boundary=rings.map(r=>'M'+r.map(p=>p.join(',')).join('L')+'Z').join('');
-  const clip=svg('clipPath',{id:'city'},svg('defs',{},map));
+  const defs=svg('defs',{},map);
+  const clip=svg('clipPath',{id:'city'},defs);
+  const focusClip=svg('clipPath',{id:'focused-city'},defs);
+  const focusShape=svg('path',{'clip-rule':'evenodd'},focusClip);
   svg('path',{d:boundary,'clip-rule':'evenodd'},clip);
   const districts=svg('g',{},map);
   const regions=seoulDistricts.map(([name,d])=>svg('path',{
@@ -45,7 +48,11 @@ function makeMap(map, select) {
     lifted.setAttribute('d','');
     document.getElementById('district-hover').textContent='';
   });
-  const layer=svg('g',{'clip-path':'url(#city)'},map);
+  const platform=svg('path',{class:'focus-platform-depth','fill-rule':'evenodd'},map);
+  const surface=svg('g',{class:'focus-surface'},map);
+  const face=svg('path',{class:'focus-platform-face','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'},surface);
+  const layer=svg('g',{'clip-path':'url(#city)'},surface);
+  const columns=svg('g',{'pointer-events':'none'},surface);
   const cells=[];
   for(let y=24;y<534;y+=9) for(let x=36;x<654;x+=9){
     if(!rings.some(r=>[[0,0],[9,0],[0,9],[9,9],[4,4]].some(([dx,dy])=>inside(x+dx,y+dy,r)))) continue;
@@ -53,7 +60,7 @@ function makeMap(map, select) {
     const nearest=distances.indexOf(Math.min(...distances));
     const node=svg('rect',{x,y,width:8.4,height:8.4,class:'cell'},layer);
     node.addEventListener('click',event=>{
-      const district=districtAt(new DOMPoint(x+4.2,y+4.2));
+      const district=node.cellData.district;
       if(!map.focusedDistrict){
         if(district)map.focusDistrict(district);
         return;
@@ -63,7 +70,7 @@ function makeMap(map, select) {
         select(places[nearest][0],node);
       }
     });
-    const cell={node,nearest,distances,x,y}; cells.push(cell); node.cellData=cell;
+    const cell={node,nearest,distances,x,y,district:districtAt(new DOMPoint(x+4.2,y+4.2))}; cells.push(cell); node.cellData=cell;
   }
   svg('path',{d:boundary,fill:'none',stroke:'#434648','stroke-width':1.4,'vector-effect':'non-scaling-stroke','pointer-events':'none'},map);
   map.cells=cells;
@@ -80,7 +87,12 @@ function makeMap(map, select) {
     document.querySelector('.legend i').style.background =
       'linear-gradient(90deg,'+rgb(light)+','+rgb(dark)+')';
     const scores=places.map(([id])=>record(id,state.mode,state.time)?.demandValue ?? 0);
-    for(const {node,nearest,distances} of cells){
+    const focus=map.focusedDistrict;
+    const outline=focus?.getAttribute('d')??'';
+    for(const path of [focusShape,platform,face])path.setAttribute('d',outline);
+    layer.setAttribute('clip-path',focus?'url(#focused-city)':'url(#city)');
+    for(const {node,nearest,distances,district} of cells){
+      node.classList.toggle('outside-focus',Boolean(focus && district!==focus));
       const weights=distances.map((d,i)=>scores[i]/340*Math.exp(-d/3300));
       const k=Math.min(1,Math.max(...weights)*(.83+.17*Math.sin(+node.getAttribute('x')*6+ +node.getAttribute('y'))));
       node.style.fill=rgb(light.map((value,index)=>Math.round(value+(dark[index]-value)*k)));
@@ -89,6 +101,26 @@ function makeMap(map, select) {
     }
     const [, , ,placeX,placeY]=places.find(place=>place[0]===state.area);
     const cell=state.cell?.cellData;
+    columns.replaceChildren();
+    if(focus && cell?.district===focus){
+      const {x,y}=cell;
+      const size=8.4;
+      const endX=x+size;
+      const endY=y+size;
+      const column=svg('g',{class:'cell-column',color:rgb(dark)},columns);
+      const front=svg('path',{fill:'currentColor'},column);
+      const side=svg('path',{fill:'currentColor',class:'column-side'},column);
+      const roof=svg('rect',{x,y,width:size,height:size,fill:'currentColor',class:'column-top'},column);
+      const value=selectedValue(state.mode,state.time);
+      const height=6+Math.min(20,(value??0)*5);
+      animateValue(column,progress=>{
+        const rise=height*progress;
+        const offset=2.5*progress;
+        front.setAttribute('d',['M',x,endY,'H',endX,'L',endX+offset,endY-rise,'H',x+offset,'Z'].join(' '));
+        side.setAttribute('d',['M',endX,endY,'V',y,'L',endX+offset,y-rise,'V',endY-rise,'Z'].join(' '));
+        roof.setAttribute('transform','translate('+offset+' '+(-rise)+')');
+      },460);
+    }
     const selectedDistrict=districtAt(new DOMPoint(cell?cell.x+4:placeX,cell?cell.y+4:placeY));
     regions.forEach(region=>region.classList.toggle('active-region',region===(map.focusedDistrict??selectedDistrict)));
   };
