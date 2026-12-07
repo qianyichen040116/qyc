@@ -3,11 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>전혁신</title>
-<link rel="stylesheet" href="./style.css?v=district-lift-v1">
-<script defer src="./src/geography.js"></script><script defer src="./src/districts.js?v=district-lift-v1"></script>
+<link rel="stylesheet" href="./style.css?v=district-tilt-v1">
+<script defer src="./src/geography.js"></script><script defer src="./src/districts.js?v=district-tilt-v1"></script>
 <script defer src="./src/mobility.js"></script>
-<script defer src="./src/visuals.js?v=district-lift-v1"></script>
-<script defer src="./src/app.js?v=district-lift-v1"></script>
+<script defer src="./src/visuals.js?v=district-tilt-v1"></script>
+<script defer src="./src/app.js?v=district-tilt-v1"></script>
 <main>
 <header><span>한양대학교 ERICA캠퍼스 · 정보서비스디자인</span><span>융합디자인 · 전혁신</span></header>
 <div class="poster">
@@ -17,7 +17,7 @@
 <svg id="map" viewBox="0 0 700 580" aria-label="서울시 지도와 이동 수요 격자"></svg>
 <h1>SEOUL NIGHT MOBILITY</h1>
 
-<div id="map-summary" hidden aria-live="polite"></div>
+<button type="button" id="map-reset" hidden>↶ 전체 지도</button><div id="map-summary" hidden aria-live="polite"></div>
 </section>
 <section class="bottom"><div><p class="tag">03 / HOW WE MOVE</p><div id="modes" role="group" aria-label="교통수단"></div><svg id="shares" viewBox="0 0 200 78" role="img" aria-label="선택 지역의 수단별 수요 지수 비중"></svg><small id="share-label"></small></div><div id="info" aria-live="polite"></div></section>
 </div>
@@ -31,6 +31,7 @@
 </tbody></table></div><p>실측 데이터로 교체할 때는 집계 범위, 단위, 관측 시점과 결측 상태를 함께 확인합니다. 현재 수요 지수는 실제 승객 수나 대기 인원을 의미하지 않습니다.</p></section><footer><p>바탕 지도는 <a href="https://github.com/southkorea/seoul-maps">Seoul Maps의 JUSO 2015 서울 25개 자치구 경계</a>입니다. 격자 수요는 5개 대표 지점을 사용한 모의 데이터입니다.</p><p>서울의 심야 이동 정보를 시간과 지역, 교통수단에 따라 직접 탐색할 수 있는 인터랙티브 정보 시각화 웹사이트입니다.</p><details><summary>데이터 및 지도 출처</summary><p><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a></p><p>열지도, 도표와 수치는 시뮬레이션입니다. 수요 지수는 비교용이며 실시간 대기 인원, 승객 수, 실제 운행 시간표와 구분됩니다. 지하철 이용 가능성은 역·노선·요일에 따라 달라집니다.</p><p>지도와 서울시 경계는 OpenStreetMap에서 가져왔으며 동일한 Web Mercator 좌표계로 정렬했습니다. 격자는 지역 중심 주변의 가상 분포를 나타냅니다.</p><a href="../assets/poster.png">중간발표 원본 포스터 보기</a></details></footer>
 </main>
 </html>
+
 
 
 
