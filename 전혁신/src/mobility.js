@@ -22,3 +22,11 @@ const mobilityData = places.flatMap(([locationId], area) => modes.flatMap(({id:m
 const records = new Map(mobilityData.map(d => [[d.locationId,d.mode,d.timeSlot].join('|'),d]));
 const record = (area, mode, t) => records.get([area,mode,slots[t]].join('|'));
 
+const allMode={id:'all',label:'전체',color:'#764271',icon:'M4 5h6v6H4z M14 5h6v6h-6z M4 15h16v4H4z'};
+const displayModes=[allMode,...modes];
+function demandFor(area,mode,t){
+  if(mode!=='all')return record(area,mode,t)?.demandValue??null;
+  const values=modes.map(item=>record(area,item.id,t)?.demandValue).filter(value=>value!=null);
+  return values.length?values.reduce((sum,value)=>sum+value,0):null;
+}
+
