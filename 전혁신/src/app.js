@@ -59,7 +59,7 @@ function renderAreaInfo(){
   const info=el('info');
   const active=allMode;
   const overview=!map.focusedDistrict;
-  info.innerHTML='<p class="tag">'+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div><small>시뮬레이션 수요 지수 · 실제 이용 인원 아님</small>';
+  info.innerHTML='<p class="tag">'+(overview?'AREA OVERVIEW':'AREA DETAIL')+'</p><h2></h2><p class="stamp"></p><div class="area-index"></div>';
   info.querySelector('h2').textContent=district?.dataset.name??'서울 전체';
   const stamp=info.querySelector('.stamp');
   stamp.textContent=district?slotLabel(state.time)+(overview?' · 자치구 전체':state.cell?' · 선택 격자':' · 자치구 전체'):'지도에서 자치구에 마우스를 올리거나 선택하세요.';
