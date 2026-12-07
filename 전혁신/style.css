@@ -193,3 +193,11 @@ main > h1{color:#272d40;margin:13px 0 17px;letter-spacing:-.06em}
   main > h1{margin-block:12px}
 }
 
+#ridership-estimate{margin-top:10px;border-top:1px solid var(--panel-line);padding-top:7px;font-size:11px}
+#ridership-estimate summary{font-weight:700}
+#ridership-estimate p{margin:5px 0}
+#ridership-rows{display:grid;gap:4px}
+#ridership-rows label{display:grid;grid-template-columns:minmax(48px,1fr) minmax(55px,1.2fr) minmax(48px,1fr);gap:5px;align-items:center}
+#ridership-rows input{min-width:0;width:100%;font:inherit;padding:3px;border:1px solid #c8cbd6;border-radius:4px}
+#ridership-rows output{text-align:right;font-variant-numeric:tabular-nums}
+
