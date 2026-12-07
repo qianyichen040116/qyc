@@ -173,7 +173,9 @@ function render(){
   el('detail-data').innerHTML='<table><caption>교통수단별 6개 시간대 비교</caption><thead><tr><th scope="col">시간대</th>'+modes.map(m=>'<th scope="col">'+m.label+'</th>').join('')+'</tr></thead><tbody>'+slots.map((s,i)=>'<tr class="'+(state.time===i?'active-row':'')+'"><th scope="row">'+s+'</th>'+modes.map(m=>'<td>'+(selectedValue(m.id,i)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
   placePopup();
   if(state.cell)countUp(el('map-summary').querySelector('strong'),displayValue);
-  drawDetail(el('detail-chart'),state);
+  const observation=el('detail-observation');
+  observation.textContent=districtName?describeDetail(drawDetail(el('detail-chart'),state),state.time):'';
+  observation.hidden=!observation.textContent;
 }
 render();
 
