@@ -20,19 +20,6 @@ function makeMap(map, select) {
   const focusClip=svg('clipPath',{id:'focused-city'},defs);
   const focusShape=svg('path',{'clip-rule':'evenodd'},focusClip);
   svg('path',{d:boundary,'clip-rule':'evenodd'},clip);
-  const outerClip=svg('clipPath',{id:'map-surroundings'},defs);
-  svg('path',{d:'M0,0H768V580H0Z'+boundary,'clip-rule':'evenodd'},outerClip);
-  const fade=svg('radialGradient',{id:'basemap-fade',cx:'.5',cy:'.49',r:'.69'},defs);
-  for(const [offset,opacity] of [['0%','1'],['50%','1'],['100%','.12']]){
-    svg('stop',{offset,'stop-color':'white','stop-opacity':opacity},fade);
-  }
-  const mask=svg('mask',{id:'basemap-mask',maskUnits:'userSpaceOnUse',x:0,y:0,width:768,height:580},defs);
-  svg('rect',{width:768,height:580,fill:'url(#basemap-fade)'},mask);
-  svg('image',{
-    class:'surrounding-basemap',href:'../assets/seoul-map.webp',width:768,height:580,
-    'clip-path':'url(#map-surroundings)',mask:'url(#basemap-mask)',
-    'pointer-events':'none','aria-hidden':'true'
-  },map);
   const districts=svg('g',{},map);
   const regions=seoulDistricts.map(([name,d])=>svg('path',{
     d,class:'base-region','data-name':name,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'
