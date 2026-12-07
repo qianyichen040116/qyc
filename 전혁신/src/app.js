@@ -146,6 +146,51 @@ for(const mode of modes){
 }
 
 
+const ridershipInputs=new Map();
+let calibrationScope;
+function renderRidership(){
+  const district=el('map').focusedDistrict;
+  const rows=el('ridership-rows');
+  const scope=district?district.dataset.name+'|'+state.time:'';
+  if(scope!==calibrationScope){
+    calibrationScope=scope;
+    rows.replaceChildren();
+    if(district){
+      for(const mode of modes){
+        const row=document.createElement('label');
+        row.textContent=mode.label;
+        row.dataset.mode=mode.id;
+        const input=document.createElement('input');
+        input.type='number';
+        input.min='0';
+        input.step='1';
+        input.placeholder='실측';
+        const key=scope+'|'+mode.id;
+        input.value=ridershipInputs.get(key)??'';
+        const result=document.createElement('output');
+        result.setAttribute('aria-live','polite');
+        input.addEventListener('input',()=>{
+          ridershipInputs.set(key,input.value);
+          updateRidershipRow(row,district);
+        });
+        row.append(input,result);
+        rows.append(row);
+      }
+    }
+  }
+  if(district)for(const row of rows.children)updateRidershipRow(row,district);
+}
+function updateRidershipRow(row,district){
+  const input=row.querySelector('input');
+  const output=row.querySelector('output');
+  const mode=row.dataset.mode;
+  const total=districtValue(district,mode,state.time);
+  const local=selectedValue(mode,state.time);
+  const observed=input.valueAsNumber;
+  output.value=total>0 && local!=null && Number.isSafeInteger(observed) && observed>=0
+    ? '약 '+Math.round(observed*Math.min(1,local/total)).toLocaleString('ko-KR')+'회'
+    : '—';
+}
 function render(){
 
   timeSlider.setAttribute('aria-valuenow',state.time);
@@ -164,6 +209,7 @@ function render(){
   const scope=state.cell?'격자 '+Math.floor(state.cell.cellData.x/9+1)+' · '+Math.floor(state.cell.cellData.y/9+1):'권역 전체';
   el('map-summary').innerHTML='<small>'+scope+' · 시뮬레이션</small><b>'+(districtName??ko)+'</b><span>'+slotLabel(state.time)+' · '+mode.label+'</span><strong>'+ (available?selectedValue(allMode.id,state.time):'—')+'</strong><small>'+ (available?'수요 지수':'이용 정보 없음')+'</small>';
   el('detail-content').hidden=!districtName;
+  renderRidership();
   el('detail-title').textContent=districtName?districtName+' / '+scope:'교통수단별 수요';
   const breakdown=el('detail-breakdown');
   breakdown.replaceChildren();
