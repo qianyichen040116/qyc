@@ -23,6 +23,12 @@ function makeMap(map, select) {
   },districts));
   const lifted=svg('path',{class:'district-lift','fill-rule':'evenodd','vector-effect':'non-scaling-stroke'},map);
   function districtAt(point){return regions.find(region=>region.isPointInFill(point));}
+  map.districtAt=districtAt;
+  const visibleDistrict=event=>districtAt(new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse()));
+  districts.addEventListener('click',event=>{
+    const district=event.target.closest('.base-region');
+    if(district)map.focusDistrict(district);
+  });
   let hovered;
   map.addEventListener('pointermove',event=>{
     const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(map.getScreenCTM().inverse());
@@ -46,7 +52,17 @@ function makeMap(map, select) {
     const distances=places.map(p=>(x+4-p[3])**2+(y+4-p[4])**2);
     const nearest=distances.indexOf(Math.min(...distances));
     const node=svg('rect',{x,y,width:8.4,height:8.4,class:'cell'},layer);
-    node.addEventListener('click',()=>select(places[nearest][0],node));
+    node.addEventListener('click',event=>{
+      const district=districtAt(new DOMPoint(x+4.2,y+4.2));
+      if(!map.focusedDistrict){
+        if(district)map.focusDistrict(district);
+        return;
+      }
+      if(district===map.focusedDistrict){
+        event.stopPropagation();
+        select(places[nearest][0],node);
+      }
+    });
     const cell={node,nearest,distances,x,y}; cells.push(cell); node.cellData=cell;
   }
   svg('path',{d:boundary,fill:'none',stroke:'#434648','stroke-width':1.4,'vector-effect':'non-scaling-stroke','pointer-events':'none'},map);
@@ -59,8 +75,9 @@ function makeMap(map, select) {
     svg('rect',{x:11,y:lift-13,width:66,height:26,rx:3,class:'marker-plate'},face);
     svg('rect',{x:11,y:lift-13,width:2,height:26,rx:1,class:'marker-accent'},face);
     svg('text',{x:21,y:lift+5},face).textContent=label;
-    g.addEventListener('click',()=>select(id));
-    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id);}});
+    const activate=()=>{const district=districtAt(new DOMPoint(x,y));if(district)map.focusDistrict(district);};
+    g.addEventListener('click',activate);
+    g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate();}});
     return g;
   });
   const overlay=svg('svg',{class:'location-overlay','aria-label':'지역 선택'},map.parentElement);
@@ -116,7 +133,7 @@ function makeMap(map, select) {
     const [, , ,placeX,placeY]=places.find(place=>place[0]===state.area);
     const cell=state.cell?.cellData;
     const selectedDistrict=districtAt(new DOMPoint(cell?cell.x+4:placeX,cell?cell.y+4:placeY));
-    regions.forEach(region=>region.classList.toggle('active-region',region===selectedDistrict));
+    regions.forEach(region=>region.classList.toggle('active-region',region===(map.focusedDistrict??selectedDistrict)));
     markers.forEach((el,i)=>el.setAttribute('aria-pressed',String(places[i][0]===state.area)));
   };
 }
@@ -220,6 +237,7 @@ function drawDetail(target,state){
     svg('text',{x:x+23,y:169,'text-anchor':'middle',class:'bar-time'},target).textContent=slots[i].slice(0,5);
   });
 }
+
 
 
 
